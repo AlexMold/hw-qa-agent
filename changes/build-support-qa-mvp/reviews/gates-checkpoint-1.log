@@ -1,0 +1,125 @@
+gates@7099a35c1f5b6e045a0f3d1f405982b1418800a0: sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py
+..........                                                               [100%]
+=============================== warnings summary ===============================
+backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/taxdome-help-qa/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+10 passed, 1 warning in 3.41s
+EXIT=0
+
+gates@7099a35c1f5b6e045a0f3d1f405982b1418800a0: bash scripts/gates.sh
+== gate: ruff ==
+All checks passed!
+== gate: mypy ==
+Success: no issues found in 14 source files
+== gate: pytest ==
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/taxdome-help-qa/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 13 items
+
+tests/test_auth.py ........                                              [ 61%]
+tests/test_schema_cost.py ..                                             [ 76%]
+tests/test_smoke.py ...                                                  [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/taxdome-help-qa/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 13 passed, 1 warning in 0.65s =========================
+== gate: import-linter ==
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 10 files, 4 dependencies.
+----------------------------------
+
+backend layers api -> rag -> retrieval/llm/store KEPT
+
+Contracts: 1 kept, 0 broken.
+== gate: eslint ==
+== gate: tsc ==
+== gate: vitest ==
+
+ RUN  v5.1.2 /workspace/taxdome-help-qa/web
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:59:09
+   Duration  344ms (environment 71%, setup 11%, tests 11%, import 5%, transform 2%, worker 1%)
+
+== gate: dependency-cruiser ==
+
+✔ no dependency violations found (12 modules, 9 dependencies cruised)
+
+== gate: openapi-drift ==
+openapi drift ok: snapshot and schema.ts match
+== gate: gitleaks ==
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+[90m6:59PM[0m [32mINF[0m [1mscanned ~25084243 bytes (25.08 MB) in 345ms[0m
+[90m6:59PM[0m [32mINF[0m [1mno leaks found[0m
+== gate: hadolint ==
+negative smoke ok: ruff (exit 1)
+negative smoke ok: mypy (exit 1)
+negative smoke ok: pytest (exit 1)
+negative smoke ok: import-linter (exit 1)
+negative smoke ok: eslint (exit 1)
+negative smoke ok: tsc (exit 2)
+negative smoke ok: vitest (exit 1)
+negative smoke ok: dependency-cruiser (exit 2)
+negative smoke ok: openapi-drift (exit 1)
+negative smoke ok: openapi-drift (exit 1)
+negative smoke ok: gitleaks (exit 1)
+negative smoke ok: hadolint (exit 1)
+gate suite ok: 11 gates + negative smokes in 8s (<60s)
+EXIT=0
+
+gates@7099a35c1f5b6e045a0f3d1f405982b1418800a0: anti-slop .
+== anti-slop JS/TS: eslint-plugin-slop (recent-changes) ==
+== anti-slop Python: ai-slop-detector 3.23.0 ==
+{"file":"backend/src/taxdome_qa/api/__init__.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"backend/src/taxdome_qa/api/auth.py","deficit_score":1.0,"issues":[{"rule":"lint_escape","line":80,"severity":"low","symbol":"require_agent"}],"semantic":0}
+{"file":"backend/src/taxdome_qa/api/minter.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"backend/src/taxdome_qa/main.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"backend/tests/conftest.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"backend/tests/test_auth.py","deficit_score":2.4362086555517064,"issues":[{"rule":"empty_except","line":63,"severity":"medium","symbol":"test_verify_rejects_alg_none"}],"semantic":0}
+{"file":"backend/tests/test_smoke.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"ingest/__init__.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"ingest/__main__.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"ingest/build_cache.py","deficit_score":2.0,"issues":[{"rule":"undeclared_dependency","line":15,"severity":"medium","symbol":"<module>"}],"semantic":0}
+{"file":"ingest/chunk.py","deficit_score":5.0,"issues":[{"rule":"god_function","line":86,"severity":"high","symbol":"chunk_page"}],"semantic":0}
+{"file":"ingest/crawl.py","deficit_score":11.0,"issues":[{"rule":"god_function","line":88,"severity":"high","symbol":"crawl_pages"},{"rule":"lint_escape","line":148,"severity":"low","symbol":"crawl_pages.worker"},{"rule":"phantom_import","line":98,"severity":"high","symbol":"crawl_pages"}],"semantic":0}
+{"file":"ingest/index.py","deficit_score":2.0,"issues":[{"rule":"undeclared_dependency","line":14,"severity":"medium","symbol":"<module>"}],"semantic":0}
+{"file":"ingest/record_evidence.py","deficit_score":10.557887673508706,"issues":[{"rule":"pass_placeholder","line":125,"severity":"high","symbol":"record_challenge.Handler.log_message"},{"rule":"interface_only_class","line":116,"severity":"high","symbol":"record_challenge.Handler"}],"semantic":0}
+{"file":"ingest/swap.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"ingest/tests/conftest.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"ingest/tests/test_ingest.py","deficit_score":2.0,"issues":[{"rule":"undeclared_dependency","line":8,"severity":"medium","symbol":"<module>"}],"semantic":0}
+{"file":"ingest/tests/test_swap.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"ingest/workers_ai.py","deficit_score":2.590851000634829,"issues":[{"rule":"undeclared_dependency","line":13,"severity":"medium","symbol":"<module>"}],"semantic":0}
+EXIT=0
