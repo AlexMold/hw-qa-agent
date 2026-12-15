@@ -1,0 +1,8 @@
+{
+  "tier": "strong",
+  "reason": "hard_rule: risk_high (tasks 1,3)",
+  "probabilities": null,
+  "classifier": "hard-rule",
+  "cost_usd": 0,
+  "latency_ms": 0
+}

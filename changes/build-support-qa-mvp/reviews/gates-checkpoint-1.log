@@ -123,3 +123,160 @@ gates@7099a35c1f5b6e045a0f3d1f405982b1418800a0: anti-slop .
 {"file":"ingest/tests/test_swap.py","deficit_score":0.0,"issues":[],"semantic":0}
 {"file":"ingest/workers_ai.py","deficit_score":2.590851000634829,"issues":[{"rule":"undeclared_dependency","line":13,"severity":"medium","symbol":"<module>"}],"semantic":0}
 EXIT=0
+
+red@f1559d5078226e9b8d93b7a8fd3b3e124d38d349: sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py
+FFFF..F...F                                                              [100%]
+=================================== FAILURES ===================================
+_____________________ test_r1_s1_snapshot_rebuild_offline ______________________
+
+    def test_r1_s1_snapshot_rebuild_offline() -> None:
+        """[R1.S1] snapshot rebuild on a clean checkout with no API key: exit 0,
+        fts5.db + vectors.npy + manifest.json rebuilt, chunk count + per-chunk sha256
+        match the committed manifest, metadata complete (resolves A-05)."""
+        proc = _run_ingest("snapshot")
+>       assert proc.returncode == 0, (
+            f"snapshot rebuild missing behavior: exit {proc.returncode}: "
+            f"{(proc.stderr or proc.stdout)[-400:]}"
+        )
+E       AssertionError: snapshot rebuild missing behavior: exit 1: /tmp/td-red/backend/.venv/bin/python: No module named ingest
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/tmp/td-red/backend/.venv/bin/python', '-m', 'ingest', '--source=snapshot'], returncode=1, stdout='', stderr='/tmp/td-red/backend/.venv/bin/python: No module named ingest\n').returncode
+
+tests/cli/test_ingest.py:47: AssertionError
+________________________ test_r1_s2_live_crawl_evidence ________________________
+
+    def test_r1_s2_live_crawl_evidence() -> None:
+        """[R1.S2] live crawl through a real browser session: markdown + frontmatter
+        per page, ok/fail/challenged counts.
+    
+        Evidence contract (docs/evidence/live-crawl.json):
+        {browser: "playwright", docker: true, ok: >0, fail: int, challenged: int,
+         pages: [{url, path}]} - path points at a committed corpus markdown file.
+        """
+        path = EVIDENCE / "live-crawl.json"
+>       assert path.exists(), "live crawl evidence missing (no recorded browser run)"
+E       AssertionError: live crawl evidence missing (no recorded browser run)
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/tmp/td-red/docs/evidence/live-crawl.json').exists
+
+tests/cli/test_ingest.py:83: AssertionError
+_________________ test_r1_s3_live_challenge_fallback_evidence __________________
+
+    def test_r1_s3_live_challenge_fallback_evidence() -> None:
+        """[R1.S3] challenged crawl -> non-zero exit + diagnostic, snapshot untouched,
+        CI falls back to snapshot with an alert.
+    
+        Evidence contract (docs/evidence/live-challenge.json):
+        {exit_code: !=0, diagnostic: str, challenged: int, ok: int,
+         snapshot_sha_before, snapshot_sha_after (equal), ci_fallback: "snapshot",
+         alert: true}
+        """
+        path = EVIDENCE / "live-challenge.json"
+>       assert path.exists(), "challenge-fallback evidence missing"
+E       AssertionError: challenge-fallback evidence missing
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/tmp/td-red/docs/evidence/live-challenge.json').exists
+
+tests/cli/test_ingest.py:107: AssertionError
+__________________ test_r2_s1_anomaly_guard_refuses_bad_swap ___________________
+
+index_ready = None
+
+    def test_r2_s1_anomaly_guard_refuses_bad_swap(index_ready) -> None:
+        """[R2.S1] rebuild parsing < 90% of the previous manifest's articles -> the
+        blue/green swap is refused and the previous index stays active.
+    
+        Trigger uses only spec'd behavior: poison the PREVIOUS manifest's page_count
+        (x10), then run a normal snapshot rebuild - the guard must refuse the swap.
+        """
+>       assert index_ready is not None, "corpus index missing - snapshot rebuild behavior absent"
+E       AssertionError: corpus index missing - snapshot rebuild behavior absent
+E       assert None is not None
+
+tests/cli/test_ingest.py:126: AssertionError
+______________________ test_r3_s2_bad_tokens_generic_401 _______________________
+
+client = <starlette.testclient.TestClient object at 0x10a63ad80>
+login = <function login.<locals>._login at 0x10a63da80>
+
+    def test_r3_s2_bad_tokens_generic_401(client, login) -> None:
+        """[R3.S2] expired/tampered/wrong-iss/wrong-aud/none/RS256 -> identical generic 401."""
+        good = do_login(client, "ann")
+        header, payload, _ = jwt_parts(good)
+        now = int(time.time())
+        expired = jwt_sign({**payload, "iat": now - 90000, "exp": now - 3600}, TEST_JWT_SECRET)
+        tampered = jwt_sign({**payload, "agentId": "mallory"}, TEST_JWT_SECRET)
+        wrong_iss = jwt_sign({**payload, "iss": "evil"}, TEST_JWT_SECRET)
+        wrong_aud = jwt_sign({**payload, "aud": "evil"}, TEST_JWT_SECRET)
+        alg_none = jwt_sign(payload, TEST_JWT_SECRET, header={"alg": "none", "typ": "JWT"})
+        rs256 = jwt_sign(payload, TEST_JWT_SECRET, header={"alg": "RS256", "typ": "JWT"})
+        for bad in (expired, tampered, wrong_iss, wrong_aud, alg_none, rs256, good + "x"):
+            res = client.post(
+                "/api/chat", json={"question": "how do I reset a password?"}, headers=bearer(bad)
+            )
+>           assert res.status_code == 401, f"token variant accepted: {res.status_code}"
+E           AssertionError: token variant accepted: 501
+E           assert 501 == 401
+E            +  where 501 = <Response [501 Not Implemented]>.status_code
+
+tests/backend/test_auth.py:74: AssertionError
+__________________ test_i1_agentid_only_from_verified_claims ___________________
+
+client = <starlette.testclient.TestClient object at 0x10a600b90>
+login = <function login.<locals>._login at 0x10a63f1a0>, index_ready = None
+
+    def test_i1_agentid_only_from_verified_claims(client, login, index_ready) -> None:
+        """Invariant I1: a client-supplied agent id is ignored; scope = JWT agentId."""
+        token = do_login(client, "ann")
+        res = client.post(
+            "/api/chat",
+            json={"question": "how do I reset a password?", "agent_id": "mallory"},
+            headers=bearer(token),
+        )
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code}"
+E       AssertionError: chat missing behavior: 501
+E       assert 501 == 200
+E        +  where 501 = <Response [501 Not Implemented]>.status_code
+
+tests/backend/test_auth.py:130: AssertionError
+=============================== warnings summary ===============================
+../../../workspace/taxdome-help-qa/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/taxdome-help-qa/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/cli/test_ingest.py::test_r1_s1_snapshot_rebuild_offline - Assert...
+FAILED tests/cli/test_ingest.py::test_r1_s2_live_crawl_evidence - AssertionEr...
+FAILED tests/cli/test_ingest.py::test_r1_s3_live_challenge_fallback_evidence
+FAILED tests/cli/test_ingest.py::test_r2_s1_anomaly_guard_refuses_bad_swap - ...
+FAILED tests/backend/test_auth.py::test_r3_s2_bad_tokens_generic_401 - Assert...
+FAILED tests/backend/test_auth.py::test_i1_agentid_only_from_verified_claims
+6 failed, 5 passed, 1 warning in 3.46s
+EXIT=1
+
+gates@58c51b34985457548bde59109db8b7ea329718a9: sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py
+..........                                                               [100%]
+=============================== warnings summary ===============================
+backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/taxdome-help-qa/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+10 passed, 1 warning in 3.48s
+EXIT=0
+
+gates@58c51b34985457548bde59109db8b7ea329718a9: bash scripts/gates.sh
+negative smoke ok: openapi-drift (exit 1)
+negative smoke ok: gitleaks (exit 1)
+negative smoke ok: hadolint (exit 1)
+gate suite ok: 11 gates + negative smokes in 9s (<60s)
+EXIT=0
+
+gates@58c51b34985457548bde59109db8b7ea329718a9: anti-slop .
+EXIT=0
+{"file":"ingest/tests/test_swap.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"ingest/workers_ai.py","deficit_score":2.590851000634829,"issues":[{"rule":"undeclared_dependency","line":13,"severity":"medium","symbol":"<module>"}],"semantic":0}
