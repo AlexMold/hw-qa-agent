@@ -29,3 +29,8 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 .import_linter_cache/
+
+# ingest rebuild output (reproducible from committed corpus + embeddings cache)
+corpus/index/
+corpus/index.staging/
+corpus.live/
