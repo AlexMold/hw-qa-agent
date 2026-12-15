@@ -5,18 +5,18 @@ Change type: **API/UI**   # adds HTTP API + data contracts + rendered chat UI. R
 ## Tasks
 
 ### 1. Corpus ingestion + index build — risk: high, size: M
-- [ ] Copy the corpus snapshot (691 markdown pages) from the snapshot directory and the Playwright crawl script from `ingest_playwright.mjs` into the repo (`corpus/`, `ingest/`), rewrite as Python: `--source=live` (Playwright in Docker, help.taxdome.com only, locale en, exclude client-help subdomain) and `--source=snapshot` (committed corpus + embeddings cache); clean HTML→markdown, chunk on h1–h3 (~1800/~350 overlap) with metadata, embed via Workers AI bge-m3 (1024d), build FTS5 + vectors.npy + committed manifest.json (sha256 per chunk, page count).
+- [x] Copy the corpus snapshot (691 markdown pages) from the snapshot directory and the Playwright crawl script from `ingest_playwright.mjs` into the repo (`corpus/`, `ingest/`), rewrite as Python: `--source=live` (Playwright in Docker, help.taxdome.com only, locale en, exclude client-help subdomain) and `--source=snapshot` (committed corpus + embeddings cache); clean HTML→markdown, chunk on h1–h3 (~1800/~350 overlap) with metadata, embed via Workers AI bge-m3 (1024d), build FTS5 + vectors.npy + committed manifest.json (sha256 per chunk, page count).
 Acceptance: R1.S1, R1.S2, R1.S3 pass · Verify: `python -m ingest --source=snapshot && pytest ingest/tests -q` · Depends: none · Files: ingest/__main__.py, ingest/crawl.py, ingest/chunk.py, ingest/index.py, ingest/tests/test_ingest.py, corpus/ · Req: R1
 - A7 named limit class: HTML extraction limited to article/main DOM with noise selectors; navigation-unreachable articles, non-English subdomains, /core-setup-guide steps 2–5 excluded (named limit → docs/known-limits.md). Differential test: snapshot rebuild chunk count + per-chunk sha256 match the committed manifest (ground truth = committed corpus).
 - TDD (risk: high): expected RED — ingest module absent, snapshot test fails on ImportError.
 
 ### 2. Index anomaly guard + nightly CI refresh — risk: normal, size: S
-- [ ] Blue/green index swap with anomaly guard (refuse if non-empty articles < 90% of previous manifest); CI cron `0 3 * * *` rebuild + `wrangler deploy` (≤15 min, staleness ≤24 h), live-mode fallback to snapshot + alert on challenge.
+- [x] Blue/green index swap with anomaly guard (refuse if non-empty articles < 90% of previous manifest); CI cron `0 3 * * *` rebuild + `wrangler deploy` (≤15 min, staleness ≤24 h), live-mode fallback to snapshot + alert on challenge.
 Acceptance: R2.S1, R2.S2 pass · Verify: `pytest ingest/tests/test_swap.py -q && grep -q '0 3 \* \* \*' .github/workflows/nightly.yml` · Depends: 1 · Files: ingest/swap.py, .github/workflows/nightly.yml, ingest/tests/test_swap.py · Req: R2
 - A7 named limit: the guard accepts up to 10% silent article loss (a 9% drop passes); recorded in docs/known-limits.md. R2.S2 (CF-observed nightly) locks at Checkpoint 13-14; evidence = a `workflow_dispatch` run + the schedule grep if no 03:00 window occurs before the deadline. Local anomaly logic locks at Checkpoint 1-3.
 
 ### 3. JWT auth (zenith pattern) — risk: high, size: M
-- [ ] POST /api/auth/login {password, agent_name} → HS256 JWT (PyJWT, pinned iss/aud, exp+iat ≤24 h, agentId claim, generic 401, secret ≥32 fail-fast, login rate-limit 5/min/IP → 429), auth middleware on all product routes, dev-minter CLI refusing production.
+- [x] POST /api/auth/login {password, agent_name} → HS256 JWT (PyJWT, pinned iss/aud, exp+iat ≤24 h, agentId claim, generic 401, secret ≥32 fail-fast, login rate-limit 5/min/IP → 429), auth middleware on all product routes, dev-minter CLI refusing production.
 Acceptance: R3.S1, R3.S2, R3.S3 pass · Verify: `pytest backend/tests/test_auth.py -q` · Depends: none · Files: backend/src/taxdome_qa/api/auth.py, backend/src/taxdome_qa/api/minter.py, backend/tests/test_auth.py · Req: R3
 - TDD (risk: high): expected RED — login is the scaffold 501 stub; test expects 200+valid JWT, 401 on bad password/expired/tampered/alg-confusion, 429 on login flood. Invariant guard: agentId only from verified claims.
 
