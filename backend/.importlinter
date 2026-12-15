@@ -1,0 +1,12 @@
+[importlinter]
+root_package = taxdome_qa
+
+[importlinter:contract:layers]
+name = backend layers api -> rag -> retrieval/llm/store
+type = layers
+layers =
+    taxdome_qa.api
+    taxdome_qa.rag
+    taxdome_qa.retrieval
+    taxdome_qa.llm
+    taxdome_qa.store
