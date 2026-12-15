@@ -25,7 +25,7 @@ CREATE TABLE traces (
   agent_id TEXT NOT NULL,
   outcome TEXT NOT NULL,
   total_ms INTEGER NOT NULL,
-  cost REAL NOT NULL DEFAULT 0,
+  cost INTEGER NOT NULL DEFAULT 0, -- micro-USD (USD x 1e6); $75 cap = 75000000 units
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
@@ -55,7 +55,7 @@ CREATE TABLE query_events (
   abstained INTEGER NOT NULL DEFAULT 0,
   top_score REAL,
   cited_urls TEXT,
-  cost REAL NOT NULL DEFAULT 0,
+  cost INTEGER NOT NULL DEFAULT 0, -- micro-USD (USD x 1e6); $75 cap = 75000000 units
   latency_ms INTEGER NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
