@@ -8,5 +8,6 @@
   },
   "classifier": "openrouter/cloudflare/clef-flash",
   "cost_usd": 0.000045562,
-  "latency_ms": 974
+  "latency_ms": 974,
+  "outcome": "PASS"
 }
