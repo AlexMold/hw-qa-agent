@@ -1,0 +1,31 @@
+{
+  "cutoff_days": 30,
+  "before": {
+    "sessions": 2,
+    "turns": 2,
+    "traces": 2,
+    "spans": 2,
+    "feedback": 2,
+    "query_events": 2
+  },
+  "after": {
+    "sessions": 1,
+    "turns": 1,
+    "traces": 1,
+    "spans": 1,
+    "feedback": 1,
+    "query_events": 1
+  },
+  "deleted_per_table": {
+    "spans": 1,
+    "feedback": 1,
+    "turns": 1,
+    "traces": 1,
+    "query_events": 1,
+    "sessions": 1
+  },
+  "old_deleted": true,
+  "recent_kept": true,
+  "method": "genuine local run of store.retention.run_retention - the same DELETE statements the nightly Worker cron executes (deploy/retention-cron.ts); CF-observed nightly run locks at Checkpoint 5",
+  "db": "var/retention-evidence.db"
+}

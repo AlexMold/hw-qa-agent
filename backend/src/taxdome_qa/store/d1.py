@@ -142,6 +142,10 @@ class D1Store:
         )
 
     # -------------------------------------------------------------- TraceStore
+    def get_trace(self, trace_id: str) -> dict[str, Any] | None:
+        rows = self._query("SELECT * FROM traces WHERE trace_id = ?", (trace_id,))
+        return rows[0] if rows else None
+
     def record_trace(self, trace: dict[str, Any]) -> None:
         self._write(
             "INSERT INTO traces (trace_id, session_id, agent_id, outcome, total_ms, cost) "

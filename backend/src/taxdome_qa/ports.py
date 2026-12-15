@@ -55,13 +55,11 @@ class SessionStore(Protocol):
 
 
 class TraceStore(Protocol):
+    def get_trace(self, trace_id: str) -> dict[str, Any] | None: ...
+
     def record_trace(self, trace: dict[str, Any]) -> None: ...
 
     def record_span(self, span: dict[str, Any]) -> None: ...
-
-
-class TurnStore(SessionStore, TraceStore, Protocol):
-    """The store seam one pipeline turn needs: sessions/turns + traces."""
 
 
 class FeedbackStore(Protocol):
@@ -74,6 +72,10 @@ class EventStore(Protocol):
     def mtd_spend(self) -> int:
         """SUM(query_events.cost) month-to-date, INTEGER micro-USD (D020/D024)."""
         ...
+
+
+class TurnStore(SessionStore, TraceStore, EventStore, Protocol):
+    """The store seam one pipeline turn needs: sessions/turns + traces + events."""
 
 
 def utcnow() -> datetime:

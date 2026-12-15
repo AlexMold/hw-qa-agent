@@ -6,7 +6,7 @@ PRODUCT_ROUTES = [
     ("post", "/api/auth/login", {"password": "x", "agent_name": "alex"}),
     ("post", "/api/chat", {"question": "how do I reset my password?"}),
     ("get", "/api/sessions/s1", None),
-    ("post", "/api/feedback", {"trace_id": "t1", "session_id": "s1"}),
+    ("post", "/api/feedback", {"trace_id": "t1", "thumbs_down": True}),
 ]
 
 
@@ -37,8 +37,10 @@ def test_openapi_declares_product_routes() -> None:
     assert "parameters" in paths["/api/sessions/{session_id}"]["get"]
     assert "200" in paths["/api/chat"]["post"]["responses"]
     assert "422" in paths["/api/chat"]["post"]["responses"]
-    # feedback stays a stub until task 11
-    assert "501" in paths["/api/feedback"]["post"]["responses"]
+    # feedback implemented (task 11): auth + trace lookup errors declared, no 501 stub
+    assert "401" in paths["/api/feedback"]["post"]["responses"]
+    assert "404" in paths["/api/feedback"]["post"]["responses"]
+    assert "501" not in paths["/api/feedback"]["post"]["responses"]
 
 
 def test_product_routes_require_auth() -> None:

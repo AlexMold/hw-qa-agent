@@ -26,11 +26,18 @@ _URL = re.compile(r"https?://[^\s<>\"')\]]+", re.IGNORECASE)
 # Keyword/category markers for payments/permissions/tax. Deliberately narrow:
 # question text + article title/URL path, never full chunk text (the whole
 # corpus is a tax product; full-text markers would flag every answer).
+_TOPIC_PATTERNS = {
+    "payments": re.compile(
+        r"\b(?:payments?|billing|invoices?|cards?|refunds?|charges?|subscriptions?)\b",
+        re.IGNORECASE,
+    ),
+    "permissions": re.compile(
+        r"\b(?:permissions?|roles?|access rights|admin rights)\b", re.IGNORECASE
+    ),
+    "tax": re.compile(r"\b(?:tax(?:es|ation)?|1099|w-?9|vat)\b", re.IGNORECASE),
+}
 _SENSITIVE = re.compile(
-    r"\b(?:payments?|billing|invoices?|cards?|refunds?|charges?|subscriptions?"
-    r"|permissions?|roles?|access rights|admin rights"
-    r"|tax(?:es|ation)?|1099|w-?9|vat)\b",
-    re.IGNORECASE,
+    "|".join(p.pattern for p in _TOPIC_PATTERNS.values()), re.IGNORECASE
 )
 
 
@@ -64,6 +71,17 @@ def is_sensitive(question: str, chunks: list[Chunk]) -> bool:
         _SENSITIVE.search(c.title) or _SENSITIVE.search(urlsplit(c.article_url).path)
         for c in chunks
     )
+
+
+def topic_of(question: str, chunks: list[Chunk]) -> str:
+    """Analytics topic label (query_events.topics): first matching sensitive
+    category in the question or article metadata, else 'general'."""
+    haystacks = [question, *(c.title for c in chunks),
+                 *(urlsplit(c.article_url).path for c in chunks)]
+    for topic, pattern in _TOPIC_PATTERNS.items():
+        if any(pattern.search(h) for h in haystacks):
+            return topic
+    return "general"
 
 
 @dataclass(frozen=True)

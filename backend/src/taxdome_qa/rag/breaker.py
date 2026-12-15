@@ -251,11 +251,17 @@ class GuardedStore:
     def append_turn(self, session_id: str, turn: dict[str, Any]) -> None:
         self._call(self._inner.append_turn, session_id, turn)
 
+    def get_trace(self, trace_id: str) -> dict[str, Any] | None:
+        return self._call(self._inner.get_trace, trace_id)
+
     def record_trace(self, trace: dict[str, Any]) -> None:
         self._call(self._inner.record_trace, trace)
 
     def record_span(self, span: dict[str, Any]) -> None:
         self._call(self._inner.record_span, span)
+
+    def add_feedback(self, feedback: dict[str, Any]) -> str:
+        return self._call(self._inner.add_feedback, feedback)
 
     def add_event(self, event: dict[str, Any]) -> None:
         self._call(self._inner.add_event, event)

@@ -1,8 +1,9 @@
-"""HTTP API layer: auth, chat SSE pipeline, agent-scoped sessions."""
+"""HTTP API layer: auth, chat SSE pipeline, agent-scoped sessions, feedback."""
 
 from __future__ import annotations
 
 import asyncio
+import time
 import uuid
 from collections.abc import AsyncIterator
 from datetime import datetime
@@ -20,6 +21,7 @@ from taxdome_qa.api.auth import (
     require_agent,
     validate_auth_config,
 )
+from taxdome_qa.api.feedback import router as feedback_router
 from taxdome_qa.api.limits import TokenBucket
 from taxdome_qa.api.spend import CAP_MICRO_USD, SpendGuard
 from taxdome_qa.ports import TurnStore
@@ -97,18 +99,6 @@ class SessionResponse(BaseModel):
     turns: list[Turn] = Field(default_factory=list)
 
 
-class FeedbackRequest(BaseModel):
-    trace_id: str
-    session_id: str
-    rating: int | None = Field(default=None, ge=1, le=5)
-    comment: str | None = None
-
-
-class FeedbackResponse(BaseModel):
-    id: str
-    created_at: datetime
-
-
 @router.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return HealthResponse(status="ok")
@@ -133,7 +123,8 @@ def login(body: LoginRequest, request: Request) -> LoginResponse:
     responses={
         200: {
             "description": "SSE stream: sources/token/abstention/error/done. "
-            "The done event carries the ChatResponse payload.",
+            "The done event carries the ChatResponse payload; the error event "
+            "carries {code} (proposal Data design).",
             "model": ChatResponse,
             "content": {"text/event-stream": {}},
         },
@@ -216,7 +207,9 @@ def _prepare(
     D1 failure (or its breaker OPEN) degrades to a best-effort context: the
     answer is still delivered and turn/trace writes stay best-effort (R12.S1).
     """
+    t_sanitize = time.monotonic()
     sanitized = sanitize(question)
+    sanitize_ms = (time.monotonic() - t_sanitize) * 1000
     sid = session_id or uuid.uuid4().hex
     try:
         if session_id:
@@ -239,6 +232,7 @@ def _prepare(
             sanitized_question=sanitized,
             retrieval_query=f"{sanitized} {prev}" if prev else sanitized,
             history=build_history(turns),
+            sanitize_ms=sanitize_ms,
         )
     except Exception:  # noqa: BLE001 - D1 down/breaker OPEN -> best-effort degraded context
         return TurnContext(
@@ -248,6 +242,7 @@ def _prepare(
             sanitized_question=sanitized,
             retrieval_query=sanitized,
             history=[],
+            sanitize_ms=sanitize_ms,
         )
 
 
@@ -290,11 +285,4 @@ def get_session(
     )
 
 
-@router.post(
-    "/api/feedback",
-    response_model=FeedbackResponse,
-    responses={401: {"model": ErrorBody}, 501: {"model": ErrorResponse}},
-    dependencies=[Depends(require_agent)],
-)
-def feedback(body: FeedbackRequest) -> FeedbackResponse:
-    raise HTTPException(status_code=501, detail="not implemented")
+router.include_router(feedback_router)

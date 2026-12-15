@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Iterator, Sequence
+from typing import Any
 
 import httpx
 
@@ -79,6 +80,25 @@ class WorkersAI:
         if not body.get("success"):
             raise WorkersAIError(f"embed failed: {str(body.get('errors'))[:200]}")
         return [list(map(float, v)) for v in body["result"]["data"]]
+
+    def complete(
+        self, messages: Sequence[dict[str, str]], model: str, max_tokens: int = 4096
+    ) -> dict[str, Any]:
+        """Non-streaming completion (eval judge, R9.S2). Returns the raw result
+        object (OpenAI-compatible: choices/usage, or legacy response)."""
+        resp = httpx.post(
+            self._url(model),
+            json={"messages": list(messages), "max_tokens": max_tokens},
+            headers=self._headers(),
+            timeout=self.timeout,
+        )
+        if resp.status_code != 200:
+            raise WorkersAIError(f"complete HTTP {resp.status_code}", status=resp.status_code)
+        body = resp.json()
+        if not body.get("success", True) and "result" not in body:
+            raise WorkersAIError(f"complete failed: {str(body.get('errors'))[:200]}")
+        result: dict[str, Any] = body.get("result", body)
+        return result
 
     def stream(
         self, messages: Sequence[dict[str, str]], model: str, max_tokens: int = 600
