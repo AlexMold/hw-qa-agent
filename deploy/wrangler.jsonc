@@ -13,5 +13,12 @@
   ],
   "vars": {
     "ENVIRONMENT": "production"
+  },
+  // Keep-warm + pre-warm (task 9, R6.S2): Mon-Fri 08:00-20:00 UTC every 5 min,
+  // 07:55 UTC pre-warm before the business window. The scheduled handler that
+  // pings /health lands with the deploy wiring (task 13); outside hours the
+  // container scales to zero.
+  "triggers": {
+    "crons": ["55 7 * * 1-5", "*/5 8-19 * * 1-5", "0 20 * * 1-5"]
   }
 }

@@ -33,6 +33,10 @@ export interface paths {
         /**
          * Chat
          * @description Caps -> distinct 422 codes; agent scope comes only from the verified JWT (I1).
+         *
+         *     R6.S1: token bucket (2 rps, burst 20) + in-flight semaphore(20) -> 429 +
+         *     Retry-After. The semaphore is held for the whole SSE stream. Blocking store
+         *     work runs in the threadpool so the event loop stays responsive.
          */
         post: operations["chat_api_chat_post"];
         delete?: never;
@@ -99,6 +103,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BudgetBody */
+        BudgetBody: {
+            /** Error */
+            error: string;
+            /** Message */
+            message: string;
+        };
         /** ChatRequest */
         ChatRequest: {
             /** Question */
@@ -113,14 +124,20 @@ export interface components {
              * @default false
              */
             abstained: boolean;
+            /** Advisory */
+            advisory?: string | null;
             /** Answer */
             answer: string;
             /** Citations */
             citations?: components["schemas"]["Citation"][];
+            /** Cost */
+            cost?: number | null;
             /** Reason */
             reason?: string | null;
             /** Session Id */
             session_id: string;
+            /** Trace Id */
+            trace_id?: string | null;
             /** Turn Id */
             turn_id: string;
         };
@@ -358,6 +375,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetBody"];
                 };
             };
         };

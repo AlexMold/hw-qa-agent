@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
+from collections.abc import AsyncIterator
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
+from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
 from taxdome_qa.api.auth import (
     Unauthorized,
@@ -17,6 +20,7 @@ from taxdome_qa.api.auth import (
     require_agent,
     validate_auth_config,
 )
+from taxdome_qa.api.limits import TokenBucket
 from taxdome_qa.api.spend import CAP_MICRO_USD, SpendGuard
 from taxdome_qa.ports import TurnStore
 from taxdome_qa.rag.pipeline import Pipeline, TurnContext, build_history
@@ -137,31 +141,71 @@ def login(body: LoginRequest, request: Request) -> LoginResponse:
         403: {"model": ErrorResponse},
         404: {"model": ErrorResponse},
         422: {"model": ErrorBody},
+        429: {"model": ErrorBody},
         503: {"model": BudgetBody},
     },
 )
-def chat(
+async def chat(
     body: ChatRequest, request: Request, agent_id: str = Depends(require_agent)
 ) -> Response:
-    """Caps -> distinct 422 codes; agent scope comes only from the verified JWT (I1)."""
+    """Caps -> distinct 422 codes; agent scope comes only from the verified JWT (I1).
+
+    R6.S1: token bucket (2 rps, burst 20) + in-flight semaphore(20) -> 429 +
+    Retry-After. The semaphore is held for the whole SSE stream. Blocking store
+    work runs in the threadpool so the event loop stays responsive.
+    """
     question = body.question
     if not question.strip() or len(question) > 2000:
         return JSONResponse(status_code=422, content={"error": "invalid_question"})
-    spend: SpendGuard = request.app.state.spend
-    if spend.check() >= CAP_MICRO_USD:  # R12.S3 hard cap
+    state = request.app.state
+    bucket: TokenBucket = state.bucket
+    if not bucket.try_acquire():
         return JSONResponse(
-            status_code=503,
-            content={
-                "error": "budget_exceeded",
-                "message": "Monthly budget cap reached; new requests pause until next month.",
-            },
+            status_code=429,
+            content={"error": "rate_limited"},
+            headers={"Retry-After": str(bucket.retry_after())},
         )
-    store: TurnStore = request.app.state.store
-    prep = _prepare(store, body.session_id, agent_id, question)
-    if isinstance(prep, JSONResponse):
-        return prep
-    pipeline: Pipeline = request.app.state.pipeline
-    return StreamingResponse(pipeline.run(prep), media_type="text/event-stream")
+    sem: asyncio.Semaphore = state.semaphore
+    # Single event loop: no await between locked() and acquire() -> no race.
+    if sem.locked():
+        return JSONResponse(
+            status_code=429, content={"error": "rate_limited"}, headers={"Retry-After": "1"}
+        )
+    await sem.acquire()
+    stream_owned = False
+    try:
+        spend: SpendGuard = state.spend
+        if await run_in_threadpool(spend.check) >= CAP_MICRO_USD:  # R12.S3 hard cap
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "error": "budget_exceeded",
+                    "message": "Monthly budget cap reached; new requests pause until next month.",
+                },
+            )
+        store: TurnStore = state.store
+        prep = await run_in_threadpool(_prepare, store, body.session_id, agent_id, question)
+        if isinstance(prep, JSONResponse):
+            return prep
+        pipeline: Pipeline = state.pipeline
+        stream_owned = True  # the stream wrapper releases the semaphore when it ends
+        return StreamingResponse(
+            _guarded_stream(pipeline, prep, sem), media_type="text/event-stream"
+        )
+    finally:
+        if not stream_owned:
+            sem.release()
+
+
+async def _guarded_stream(
+    pipeline: Pipeline, ctx: TurnContext, sem: asyncio.Semaphore
+) -> AsyncIterator[str]:
+    """Iterate the sync pipeline in the threadpool; release the in-flight slot."""
+    try:
+        async for event in iterate_in_threadpool(pipeline.run(ctx)):
+            yield event
+    finally:
+        sem.release()
 
 
 def _prepare(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import sys
@@ -12,6 +13,7 @@ from fastapi.responses import JSONResponse
 
 from taxdome_qa.api import router
 from taxdome_qa.api.auth import RateLimited, Unauthorized, validate_auth_config
+from taxdome_qa.api.limits import MAX_IN_FLIGHT, TokenBucket
 from taxdome_qa.api.spend import SpendGuard
 from taxdome_qa.llm.workers_ai import DEFAULT_CHAT_MODEL, DEFAULT_FALLBACK_MODEL, WorkersAI
 from taxdome_qa.rag.breaker import (
@@ -52,6 +54,8 @@ def create_app() -> FastAPI:
     validate_auth_config()  # R3.S3: fail fast on a missing/weak JWT_SECRET
     app = FastAPI(title="TaxDome Help Q&A", version="0.1.0")
     app.state.login_attempts = {}
+    app.state.bucket = TokenBucket()
+    app.state.semaphore = asyncio.Semaphore(MAX_IN_FLIGHT)
     breakers = Breakers(
         chat=CircuitBreaker("chat"),
         embeddings=CircuitBreaker("embeddings"),
@@ -64,8 +68,13 @@ def create_app() -> FastAPI:
     index_dir = Path(
         os.environ.get("INDEX_DIR") or Path(__file__).resolve().parents[3] / "corpus" / "index"
     )
+    searcher = HybridSearcher(index_dir, GuardedEmbedder(workers_ai, breakers.embeddings))
+    try:
+        searcher.preload()  # index load at boot (R6.S2 cold-start budget)
+    except Exception:  # noqa: BLE001 - index absent until ingest; lazy load on first search
+        pass
     app.state.pipeline = Pipeline(
-        searcher=HybridSearcher(index_dir, GuardedEmbedder(workers_ai, breakers.embeddings)),
+        searcher=searcher,
         chat=GuardedChat(workers_ai, breakers.chat),
         store=store,
         primary_model=os.environ.get("CHAT_MODEL", DEFAULT_CHAT_MODEL),

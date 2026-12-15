@@ -1,6 +1,24 @@
 {
   "components": {
     "schemas": {
+      "BudgetBody": {
+        "properties": {
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "message"
+        ],
+        "title": "BudgetBody",
+        "type": "object"
+      },
       "ChatRequest": {
         "properties": {
           "question": {
@@ -32,6 +50,17 @@
             "title": "Abstained",
             "type": "boolean"
           },
+          "advisory": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advisory"
+          },
           "answer": {
             "title": "Answer",
             "type": "string"
@@ -42,6 +71,17 @@
             },
             "title": "Citations",
             "type": "array"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
           },
           "reason": {
             "anyOf": [
@@ -57,6 +97,17 @@
           "session_id": {
             "title": "Session Id",
             "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
           },
           "turn_id": {
             "title": "Turn Id",
@@ -434,7 +485,7 @@
     },
     "/api/chat": {
       "post": {
-        "description": "Caps -> distinct 422 codes; agent scope comes only from the verified JWT (I1).",
+        "description": "Caps -> distinct 422 codes; agent scope comes only from the verified JWT (I1).\n\nR6.S1: token bucket (2 rps, burst 20) + in-flight semaphore(20) -> 429 +\nRetry-After. The semaphore is held for the whole SSE stream. Blocking store\nwork runs in the threadpool so the event loop stays responsive.",
         "operationId": "chat_api_chat_post",
         "parameters": [
           {
@@ -515,6 +566,26 @@
               }
             },
             "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Chat"

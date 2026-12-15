@@ -43,6 +43,10 @@ class HybridSearcher:
             self._row_of = {c["chunk_id"]: i for i, c in enumerate(self._meta)}
         return self._norm
 
+    def preload(self) -> None:
+        """Load the index at boot so the first request skips the load (R6.S2)."""
+        self._load()
+
     def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(f"file:{self.index_dir / 'fts5.db'}?mode=ro", uri=True)
 
