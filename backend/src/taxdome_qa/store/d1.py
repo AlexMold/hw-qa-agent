@@ -25,7 +25,9 @@ IDLE_DAYS = 7
 
 
 class D1Error(RuntimeError):
-    pass
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 class D1Store:
@@ -86,7 +88,7 @@ class D1Store:
             timeout=30,
         )
         if resp.status_code != 200:
-            raise D1Error(f"D1 REST HTTP {resp.status_code}")
+            raise D1Error(f"D1 REST HTTP {resp.status_code}", status=resp.status_code)
         body = resp.json()
         if not body.get("success") or not body.get("result"):
             raise D1Error(f"D1 REST failed: {str(body.get('errors'))[:200]}")
@@ -180,6 +182,18 @@ class D1Store:
         return fid
 
     # -------------------------------------------------------------- EventStore
+    def mtd_spend(self) -> int:
+        """MTD spend = SUM(query_events.cost), INTEGER micro-USD (D020/D024).
+
+        substr(created_at,1,7) matches both D1 ISO timestamps and SQLite
+        datetime('now') strings; strftime('%Y-%m','now') is UTC.
+        """
+        rows = self._query(
+            "SELECT COALESCE(SUM(cost), 0) AS total FROM query_events "
+            "WHERE substr(created_at, 1, 7) = strftime('%Y-%m', 'now')"
+        )
+        return int(rows[0]["total"]) if rows else 0
+
     def add_event(self, event: dict[str, Any]) -> None:
         self._write(
             "INSERT INTO query_events "

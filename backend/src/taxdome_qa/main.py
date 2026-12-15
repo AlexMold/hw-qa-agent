@@ -12,7 +12,15 @@ from fastapi.responses import JSONResponse
 
 from taxdome_qa.api import router
 from taxdome_qa.api.auth import RateLimited, Unauthorized, validate_auth_config
+from taxdome_qa.api.spend import SpendGuard
 from taxdome_qa.llm.workers_ai import DEFAULT_CHAT_MODEL, DEFAULT_FALLBACK_MODEL, WorkersAI
+from taxdome_qa.rag.breaker import (
+    Breakers,
+    CircuitBreaker,
+    GuardedChat,
+    GuardedEmbedder,
+    GuardedStore,
+)
 from taxdome_qa.rag.pipeline import DEFAULT_THRESHOLD, Pipeline
 from taxdome_qa.rag.sanitize import PIIFilter
 from taxdome_qa.retrieval.hybrid import HybridSearcher
@@ -44,19 +52,26 @@ def create_app() -> FastAPI:
     validate_auth_config()  # R3.S3: fail fast on a missing/weak JWT_SECRET
     app = FastAPI(title="TaxDome Help Q&A", version="0.1.0")
     app.state.login_attempts = {}
-    store = D1Store()
+    breakers = Breakers(
+        chat=CircuitBreaker("chat"),
+        embeddings=CircuitBreaker("embeddings"),
+        d1=CircuitBreaker("d1"),
+    )
+    store = GuardedStore(D1Store(), breakers.d1)
     app.state.store = store
+    app.state.spend = SpendGuard(store)
     workers_ai = WorkersAI()
     index_dir = Path(
         os.environ.get("INDEX_DIR") or Path(__file__).resolve().parents[3] / "corpus" / "index"
     )
     app.state.pipeline = Pipeline(
-        searcher=HybridSearcher(index_dir, workers_ai),
-        chat=workers_ai,
+        searcher=HybridSearcher(index_dir, GuardedEmbedder(workers_ai, breakers.embeddings)),
+        chat=GuardedChat(workers_ai, breakers.chat),
         store=store,
         primary_model=os.environ.get("CHAT_MODEL", DEFAULT_CHAT_MODEL),
         fallback_model=os.environ.get("CHAT_FALLBACK_MODEL", DEFAULT_FALLBACK_MODEL),
         threshold=float(os.environ.get("ABSTENTION_THRESHOLD", str(DEFAULT_THRESHOLD))),
+        breakers=breakers,
     )
     _install_log_filter()
     app.include_router(router)

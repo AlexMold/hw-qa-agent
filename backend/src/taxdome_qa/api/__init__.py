@@ -17,9 +17,10 @@ from taxdome_qa.api.auth import (
     require_agent,
     validate_auth_config,
 )
+from taxdome_qa.api.spend import CAP_MICRO_USD, SpendGuard
+from taxdome_qa.ports import TurnStore
 from taxdome_qa.rag.pipeline import Pipeline, TurnContext, build_history
 from taxdome_qa.rag.sanitize import sanitize
-from taxdome_qa.store.d1 import D1Store
 
 router = APIRouter()
 
@@ -30,6 +31,11 @@ class ErrorResponse(BaseModel):
 
 class ErrorBody(BaseModel):
     error: str
+
+
+class BudgetBody(BaseModel):
+    error: str
+    message: str
 
 
 class HealthResponse(BaseModel):
@@ -65,6 +71,9 @@ class ChatResponse(BaseModel):
     citations: list[Citation] = Field(default_factory=list)
     abstained: bool = False
     reason: str | None = None
+    advisory: str | None = None
+    trace_id: str | None = None
+    cost: int | None = None
 
 
 class Turn(BaseModel):
@@ -128,6 +137,7 @@ def login(body: LoginRequest, request: Request) -> LoginResponse:
         403: {"model": ErrorResponse},
         404: {"model": ErrorResponse},
         422: {"model": ErrorBody},
+        503: {"model": BudgetBody},
     },
 )
 def chat(
@@ -137,33 +147,64 @@ def chat(
     question = body.question
     if not question.strip() or len(question) > 2000:
         return JSONResponse(status_code=422, content={"error": "invalid_question"})
-    store: D1Store = request.app.state.store
-    if body.session_id:
-        status = store.admit_turn(body.session_id, agent_id)
-        if status != "ok":
-            code = {"forbidden": 403, "not_found": 404}.get(status, 422)
-            return JSONResponse(status_code=code, content={"error": status})
-        sid = body.session_id
-    else:
-        sid = uuid.uuid4().hex
-        store.create_session(sid, agent_id)
-        store.admit_turn(sid, agent_id)
-    sess = store.get_session(sid)
-    if sess is None:  # pragma: no cover - just admitted above
-        raise HTTPException(status_code=404, detail="session_not_found")
-    turns = store.get_turns(sid)
-    sanitized = sanitize(question)
-    prev = str(turns[-1]["question_sanitized"]) if turns else ""
-    ctx = TurnContext(
-        session_id=sid,
-        agent_id=agent_id,
-        seq=int(sess["turn_count"]),
-        sanitized_question=sanitized,
-        retrieval_query=f"{sanitized} {prev}" if prev else sanitized,
-        history=build_history(turns),
-    )
+    spend: SpendGuard = request.app.state.spend
+    if spend.check() >= CAP_MICRO_USD:  # R12.S3 hard cap
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": "budget_exceeded",
+                "message": "Monthly budget cap reached; new requests pause until next month.",
+            },
+        )
+    store: TurnStore = request.app.state.store
+    prep = _prepare(store, body.session_id, agent_id, question)
+    if isinstance(prep, JSONResponse):
+        return prep
     pipeline: Pipeline = request.app.state.pipeline
-    return StreamingResponse(pipeline.run(ctx), media_type="text/event-stream")
+    return StreamingResponse(pipeline.run(prep), media_type="text/event-stream")
+
+
+def _prepare(
+    store: TurnStore, session_id: str | None, agent_id: str, question: str
+) -> TurnContext | JSONResponse:
+    """Session caps + history window; agent scope only from the verified JWT (I1).
+
+    D1 failure (or its breaker OPEN) degrades to a best-effort context: the
+    answer is still delivered and turn/trace writes stay best-effort (R12.S1).
+    """
+    sanitized = sanitize(question)
+    sid = session_id or uuid.uuid4().hex
+    try:
+        if session_id:
+            status = store.admit_turn(session_id, agent_id)
+            if status != "ok":
+                code = {"forbidden": 403, "not_found": 404}.get(status, 422)
+                return JSONResponse(status_code=code, content={"error": status})
+        else:
+            store.create_session(sid, agent_id)
+            store.admit_turn(sid, agent_id)
+        sess = store.get_session(sid)
+        if sess is None:  # pragma: no cover - just admitted above
+            return JSONResponse(status_code=404, content={"detail": "session_not_found"})
+        turns = store.get_turns(sid)
+        prev = str(turns[-1]["question_sanitized"]) if turns else ""
+        return TurnContext(
+            session_id=sid,
+            agent_id=agent_id,
+            seq=int(sess["turn_count"]),
+            sanitized_question=sanitized,
+            retrieval_query=f"{sanitized} {prev}" if prev else sanitized,
+            history=build_history(turns),
+        )
+    except Exception:  # noqa: BLE001 - D1 down/breaker OPEN -> best-effort degraded context
+        return TurnContext(
+            session_id=sid,
+            agent_id=agent_id,
+            seq=1,
+            sanitized_question=sanitized,
+            retrieval_query=sanitized,
+            history=[],
+        )
 
 
 @router.get(
@@ -179,7 +220,7 @@ def get_session(
     session_id: str, request: Request, agent_id: str = Depends(require_agent)
 ) -> SessionResponse:
     """Agent-scoped reload (R4.S1, invariant I5): cross-agent read -> 403."""
-    store: D1Store = request.app.state.store
+    store: TurnStore = request.app.state.store
     sess = store.get_session(session_id)
     if sess is None:
         raise HTTPException(status_code=404, detail="session_not_found")

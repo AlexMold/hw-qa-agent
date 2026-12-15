@@ -26,6 +26,10 @@ DEFAULT_FALLBACK_MODEL = "@cf/zai-org/glm-4.7-flash"
 class WorkersAIError(RuntimeError):
     """Upstream failure (5xx / capacity / incomplete stream) -> R5.S6 handling."""
 
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+
 
 class WorkersAI:
     """Implements ports.Embedder and ports.ChatModel against Workers AI REST."""
@@ -70,7 +74,7 @@ class WorkersAI:
             timeout=self.timeout,
         )
         if resp.status_code != 200:
-            raise WorkersAIError(f"embed HTTP {resp.status_code}")
+            raise WorkersAIError(f"embed HTTP {resp.status_code}", status=resp.status_code)
         body = resp.json()
         if not body.get("success"):
             raise WorkersAIError(f"embed failed: {str(body.get('errors'))[:200]}")
@@ -89,7 +93,7 @@ class WorkersAI:
             timeout=self.timeout,
         ) as resp:
             if resp.status_code != 200:
-                raise WorkersAIError(f"chat HTTP {resp.status_code}")
+                raise WorkersAIError(f"chat HTTP {resp.status_code}", status=resp.status_code)
             for line in resp.iter_lines():
                 if not line.startswith("data:"):
                     continue

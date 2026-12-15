@@ -71,6 +71,10 @@ class FeedbackStore(Protocol):
 class EventStore(Protocol):
     def add_event(self, event: dict[str, Any]) -> None: ...
 
+    def mtd_spend(self) -> int:
+        """SUM(query_events.cost) month-to-date, INTEGER micro-USD (D020/D024)."""
+        ...
+
 
 def utcnow() -> datetime:
     """Single clock helper so stores can stay pure."""
