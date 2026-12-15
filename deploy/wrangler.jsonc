@@ -1,0 +1,17 @@
+// Cloudflare deployment skeleton (D013: Containers + D1).
+// Deployment wiring lands in build-support-qa-mvp; fill database_id at deploy time.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "taxdome-help-qa",
+  "compatibility_date": "2026-12-15",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "taxdome-help-qa",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production"
+  }
+}

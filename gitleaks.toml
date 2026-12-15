@@ -1,0 +1,16 @@
+title = "TaxDome Help Q&A gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore local tooling, virtualenvs, node_modules, build output, and gate logs"
+paths = [
+  '''(^|/)\.venv/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.tools/''',
+  '''(^|/)var/''',
+  '''(^|/)\.git/''',
+  '''(^|/)dist/''',
+  '''^changes/.*/reviews/gates-checkpoint-1\.log$''',
+]
