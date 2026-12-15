@@ -7,6 +7,7 @@ from verified claims, never a client-supplied id.
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import time
@@ -16,6 +17,7 @@ from harness import (
     TEST_JWT_SECRET,
     TEST_PASSWORD,
     VENV_PY,
+    b64url,
     bearer,
     do_login,
     jwt_parts,
@@ -62,7 +64,16 @@ def test_r3_s2_bad_tokens_generic_401(client, login) -> None:
     header, payload, _ = jwt_parts(good)
     now = int(time.time())
     expired = jwt_sign({**payload, "iat": now - 90000, "exp": now - 3600}, TEST_JWT_SECRET)
-    tampered = jwt_sign({**payload, "agentId": "mallory"}, TEST_JWT_SECRET)
+    # tampered: modified payload keeps the ORIGINAL signature (no re-sign), so
+    # stateless HS256 verification must reject it (2nd amendment, user-approved)
+    gh, _, gs = good.split(".")
+    tampered = (
+        gh
+        + "."
+        + b64url(json.dumps({**payload, "agentId": "mallory"}, separators=(",", ":")).encode())
+        + "."
+        + gs
+    )
     wrong_iss = jwt_sign({**payload, "iss": "evil"}, TEST_JWT_SECRET)
     wrong_aud = jwt_sign({**payload, "aud": "evil"}, TEST_JWT_SECRET)
     alg_none = jwt_sign(payload, TEST_JWT_SECRET, header={"alg": "none", "typ": "JWT"})
