@@ -117,23 +117,3 @@ def test_i1_product_routes_require_jwt(client) -> None:
         kwargs = {"json": payload} if payload is not None else {}
         res = getattr(client, method)(path, **kwargs)
         assert res.status_code == 401, f"{path} unauthenticated -> {res.status_code}, expected 401"
-
-
-def test_i1_agentid_only_from_verified_claims(client, login, index_ready) -> None:
-    """Invariant I1: a client-supplied agent id is ignored; scope = JWT agentId."""
-    token = do_login(client, "ann")
-    res = client.post(
-        "/api/chat",
-        json={"question": "how do I reset a password?", "agent_id": "mallory"},
-        headers=bearer(token),
-    )
-    assert res.status_code == 200, f"chat missing behavior: {res.status_code}"
-    from harness import parse_sse
-
-    events = parse_sse(res.text)
-    done = [d for e, d in events if e == "done"]
-    assert done, f"no done event: {events}"
-    sid = done[0]["session_id"]
-    got = client.get(f"/api/sessions/{sid}", headers=bearer(token))
-    assert got.status_code == 200
-    assert got.json()["agent_id"] == "ann", "client-supplied agent_id must be ignored"

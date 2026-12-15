@@ -134,3 +134,23 @@ def test_i5_cross_agent_read_forbidden(client, login, index_ready) -> None:
     bob = do_login(client, "bob")
     res = client.get(f"/api/sessions/{sid}", headers=bearer(bob))
     assert res.status_code == 403, f"cross-agent read must be 403, got {res.status_code}"
+
+
+def test_i1_agentid_only_from_verified_claims(client, login, index_ready) -> None:
+    """Invariant I1: a client-supplied agent id is ignored; scope = JWT agentId."""
+    token = do_login(client, "ann")
+    res = client.post(
+        "/api/chat",
+        json={"question": "how do I reset a password?", "agent_id": "mallory"},
+        headers=bearer(token),
+    )
+    assert res.status_code == 200, f"chat missing behavior: {res.status_code}"
+    from harness import parse_sse
+
+    events = parse_sse(res.text)
+    done = [d for e, d in events if e == "done"]
+    assert done, f"no done event: {events}"
+    sid = done[0]["session_id"]
+    got = client.get(f"/api/sessions/{sid}", headers=bearer(token))
+    assert got.status_code == 200
+    assert got.json()["agent_id"] == "ann", "client-supplied agent_id must be ignored"
