@@ -1,0 +1,55 @@
+gates@511c4c6: ship full gate suite + anti-slop --prove (scaffold-support-qa, lite)
+
+```
+$ bash scripts/gates.sh
+[90m3:42PM[0m [32mINF[0m [1mscanned ~620150 bytes (620.15 KB) in 90.3ms[0m
+[90m3:42PM[0m [32mINF[0m [1mno leaks found[0m
+== gate: hadolint ==
+negative smoke ok: ruff (exit 1)
+negative smoke ok: mypy (exit 1)
+negative smoke ok: pytest (exit 1)
+negative smoke ok: import-linter (exit 1)
+negative smoke ok: eslint (exit 1)
+negative smoke ok: tsc (exit 2)
+negative smoke ok: vitest (exit 1)
+negative smoke ok: dependency-cruiser (exit 2)
+negative smoke ok: openapi-drift (exit 1)
+negative smoke ok: openapi-drift (exit 1)
+negative smoke ok: gitleaks (exit 1)
+negative smoke ok: hadolint (exit 1)
+gate suite ok: 11 gates + negative smokes in 6s (<60s)
+EXIT=0
+
+$ anti-slop --prove slop-before.json (HOLD read by reasons per ship.md)
+# Prove receipt: HOLD
+
+reasons: measurement_changed, no_fix, regression, tests_changed
+
+changed items: 0 of 0 (); new findings: 1
+measurement changed: analyzed files
+
+| id | state | reason | rule | file |
+|---|---|---|---|---|
+
+all items:
+| id | state | reason | rule | file | symbol |
+|---|---|---|---|---|---|
+
+what the reasons mean:
+- measurement_changed: the configuration, the analyzed files or the environment changed
+- no_fix: no item became FIXED_CANDIDATE
+- regression: the change added findings (new_items)
+- tests_changed: a test file changed: a person checks it
+
+new findings:
+- function_clone_cluster in backend/src/taxdome_qa/ports.py (+1)
+
+tests: NOT_MEASURED
+
+- self_digest checks that the snapshot is intact, not who made it
+- a snapshot of another directory with the same file paths is compared as this project
+- tests are not run: behavior and final acceptance are decided outside the tool
+- a test file that changed is held for review; a weakened assertion is not judged
+- an item that persists is not compared by its measured values: a worse metric shows only in a new scan
+prove exit code: 1 (HOLD). Reasons: measurement_changed (greenfield baseline had no code) + new finding function_clone_cluster ports.py (stub Protocol bodies) = DEGRADE row in docs/known-debt.md (C6). No suppressed/symbol_removed/not_measured item (all-items table empty). Per ship.md new findings are DEGRADE, NOT BLOCK. Gate suite verdict = EXIT=0.
+```
