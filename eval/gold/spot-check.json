@@ -1,0 +1,12 @@
+[
+  {"id": "g001", "verdict": "correct", "note": "Full Stripe connection procedure matches article 172 (owner/admin only, Settings > Integrations > Payments, 6-digit phone verification); correct citation."},
+  {"id": "g007", "verdict": "correct", "note": "Hide-invoices toggle path + unpaid-deposit blocker match article 183; advisory present (payments)."},
+  {"id": "g013", "verdict": "correct", "note": "Access-rights edit path (Team & Plans > three dots > Edit > toggles > Save) matches article 193; advisory present."},
+  {"id": "g019", "verdict": "correct", "note": "Ownership transfer via login-email change incl. the email-not-used-elsewhere precondition matches article 280."},
+  {"id": "g024", "verdict": "correct", "note": "CAF + Form 2848/8821 prerequisites and Docs > IRS > Request transcripts path match article 1101; advisory present."},
+  {"id": "g027", "verdict": "correct", "note": "Correct 'no Section 7216 consent required' answer with the encryption/no-disclosure rationale from article 170."},
+  {"id": "g031", "verdict": "correct", "note": "Reset path (pencil icon in Access rights > Reset password > confirm) and emailed reset link match article 543."},
+  {"id": "g035", "verdict": "wrong", "note": "Describes post-sync options instead of the sync procedure; misses profile > Account settings > Email sync > Connect mailbox and cites account-settings-overview instead of article 102. Judge also failed it - consistent."},
+  {"id": "g044", "verdict": "partial", "note": "Automove mechanics correct and grounded, but cites the secondary article 282 (pipelines jump-in) instead of 236-jobs-automove; content usable, citation not the primary source."},
+  {"id": "g050", "verdict": "correct", "note": "Sign-in options (Google/email+password/login link Beta) and Windows app steps match article 94; correct citation."}
+]

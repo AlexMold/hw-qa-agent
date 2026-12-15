@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Protocol
 
 
@@ -79,5 +79,5 @@ class TurnStore(SessionStore, TraceStore, EventStore, Protocol):
 
 
 def utcnow() -> datetime:
-    """Single clock helper so stores can stay pure."""
-    return datetime.now().astimezone()
+    """Single clock helper so stores can stay pure. UTC (C7 fix, task 11)."""
+    return datetime.now(UTC)

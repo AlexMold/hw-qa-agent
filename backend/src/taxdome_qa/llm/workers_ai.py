@@ -88,7 +88,13 @@ class WorkersAI:
         object (OpenAI-compatible: choices/usage, or legacy response)."""
         resp = httpx.post(
             self._url(model),
-            json={"messages": list(messages), "max_tokens": max_tokens},
+            # reasoning_effort low: the judge's reasoning must fit the token budget
+            # (a full-effort run can spend it all on reasoning and return no content).
+            json={
+                "messages": list(messages),
+                "max_tokens": max_tokens,
+                "reasoning_effort": "low",
+            },
             headers=self._headers(),
             timeout=self.timeout,
         )
@@ -105,10 +111,24 @@ class WorkersAI:
     ) -> Iterator[str]:
         """Streaming chat. Yields response pieces; raises on HTTP error or no [DONE]."""
         saw_done = False
+        # Reasoning models (gemma-4/glm-4.7/gpt-oss) spend output tokens on hidden
+        # reasoning first; with the locked <=600 request cap that can leave ZERO
+        # visible content. Disable thinking where the template supports it and
+        # keep gpt-oss reasoning minimal (live-probed 2026-12-15). The delivered
+        # answer is still hard-capped at 600 cl100k tokens by the pipeline.
+        extra = {
+            "chat_template_kwargs": {"enable_thinking": False},
+            "reasoning_effort": "low",
+        }
         with httpx.stream(
             "POST",
             self._url(model),
-            json={"messages": list(messages), "max_tokens": max_tokens, "stream": True},
+            json={
+                "messages": list(messages),
+                "max_tokens": max_tokens,
+                "stream": True,
+                **extra,
+            },
             headers=self._headers(),
             timeout=self.timeout,
         ) as resp:

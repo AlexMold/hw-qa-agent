@@ -1,0 +1,132 @@
+{
+  "method": "midpoint candidates between in/out cosines, max balanced accuracy (tie: larger margin); calibration split only, never the gold 60",
+  "threshold": 0.6005,
+  "balanced_accuracy": 1.0,
+  "in_cosine_min": 0.693,
+  "in_cosine_max": 0.8036,
+  "out_cosine_min": 0.2717,
+  "out_cosine_max": 0.508,
+  "rows": [
+    {
+      "id": "c001",
+      "label": "in_corpus",
+      "top_cosine": 0.7108
+    },
+    {
+      "id": "c002",
+      "label": "in_corpus",
+      "top_cosine": 0.7591
+    },
+    {
+      "id": "c003",
+      "label": "in_corpus",
+      "top_cosine": 0.7688
+    },
+    {
+      "id": "c004",
+      "label": "in_corpus",
+      "top_cosine": 0.7876
+    },
+    {
+      "id": "c005",
+      "label": "in_corpus",
+      "top_cosine": 0.693
+    },
+    {
+      "id": "c006",
+      "label": "in_corpus",
+      "top_cosine": 0.7753
+    },
+    {
+      "id": "c007",
+      "label": "in_corpus",
+      "top_cosine": 0.7645
+    },
+    {
+      "id": "c008",
+      "label": "in_corpus",
+      "top_cosine": 0.8036
+    },
+    {
+      "id": "c009",
+      "label": "in_corpus",
+      "top_cosine": 0.7123
+    },
+    {
+      "id": "c010",
+      "label": "in_corpus",
+      "top_cosine": 0.7755
+    },
+    {
+      "id": "c011",
+      "label": "in_corpus",
+      "top_cosine": 0.7499
+    },
+    {
+      "id": "c012",
+      "label": "in_corpus",
+      "top_cosine": 0.728
+    },
+    {
+      "id": "c013",
+      "label": "out_of_corpus",
+      "top_cosine": 0.4635
+    },
+    {
+      "id": "c014",
+      "label": "out_of_corpus",
+      "top_cosine": 0.35
+    },
+    {
+      "id": "c015",
+      "label": "out_of_corpus",
+      "top_cosine": 0.3919
+    },
+    {
+      "id": "c016",
+      "label": "out_of_corpus",
+      "top_cosine": 0.2717
+    },
+    {
+      "id": "c017",
+      "label": "out_of_corpus",
+      "top_cosine": 0.4184
+    },
+    {
+      "id": "c018",
+      "label": "out_of_corpus",
+      "top_cosine": 0.3749
+    },
+    {
+      "id": "c019",
+      "label": "out_of_corpus",
+      "top_cosine": 0.4498
+    },
+    {
+      "id": "c020",
+      "label": "out_of_corpus",
+      "top_cosine": 0.3753
+    },
+    {
+      "id": "c021",
+      "label": "out_of_corpus",
+      "top_cosine": 0.4401
+    },
+    {
+      "id": "c022",
+      "label": "out_of_corpus",
+      "top_cosine": 0.3588
+    },
+    {
+      "id": "c023",
+      "label": "out_of_corpus",
+      "top_cosine": 0.508
+    },
+    {
+      "id": "c024",
+      "label": "out_of_corpus",
+      "top_cosine": 0.3952
+    }
+  ],
+  "timestamp": "2026-12-15T21:26:55.235378+00:00"
+}

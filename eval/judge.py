@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Any
 
 from taxdome_qa.llm.workers_ai import WorkersAI, WorkersAIError
@@ -54,10 +55,11 @@ def parse_verdict(text: str) -> dict[str, Any]:
 
 
 def judge_answer(
-    ai: WorkersAI, question: str, reference: str, candidate: str, attempts: int = 2
+    ai: WorkersAI, question: str, reference: str, candidate: str, attempts: int = 4
 ) -> dict[str, Any]:
     """Score one answer. Returns {acceptable, reason, usage:{prompt_tokens,completion_tokens}}.
 
+    429 (judge rpm limit) backs off and retries; other failures retry once.
     Raises JudgeError after `attempts` failures - the runner records the failure
     honestly (acceptable=false + judge_error), never a fabricated verdict.
     """
@@ -71,7 +73,7 @@ def judge_answer(
     last: Exception | None = None
     for _ in range(attempts):
         try:
-            result = ai.complete(messages, JUDGE_MODEL, max_tokens=4096)
+            result = ai.complete(messages, JUDGE_MODEL, max_tokens=8192)
             choices = result.get("choices") or []
             content = (choices[0].get("message") or {}).get("content") if choices else None
             if not content:
@@ -87,4 +89,6 @@ def judge_answer(
             return verdict
         except (WorkersAIError, JudgeError, ValueError, KeyError) as exc:
             last = exc
+            # 429 = judge rate limit: back off before retrying (paid tier ~20 rpm).
+            time.sleep(6 if getattr(exc, "status", None) == 429 else 2)
     raise JudgeError(f"judge failed after {attempts} attempts: {last}")

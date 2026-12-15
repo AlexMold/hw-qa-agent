@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sqlite3
 import sys
 import threading
 import time
@@ -156,7 +157,13 @@ class LocalRunner:
                 "CF_API_TOKEN / CLOUDFLARE_API_TOKEN missing - cannot run the live eval. "
                 "STOP: do not fabricate the report."
             )
-        self.store = D1Store(local_path=str(REPO / "var" / f"eval-{uuid.uuid4().hex[:8]}.db"))
+        db_path = REPO / "var" / f"eval-{uuid.uuid4().hex[:8]}.db"
+        db_path.parent.mkdir(exist_ok=True)
+        con = sqlite3.connect(db_path)
+        con.executescript((REPO / "deploy" / "migrations" / "0001_init.sql").read_text())
+        con.commit()
+        con.close()
+        self.store = D1Store(local_path=str(db_path))
         self.breakers = Breakers(
             chat=CircuitBreaker("chat"),
             embeddings=CircuitBreaker("embeddings"),
@@ -177,7 +184,7 @@ class LocalRunner:
             threshold=threshold,
             breakers=self.breakers,
         )
-        self.judge_sem = threading.Semaphore(min(3, concurrency))
+        self.judge_sem = threading.Semaphore(min(2, concurrency))
         self.agent = "eval"
 
     def ask(self, row: dict[str, Any]) -> dict[str, Any]:
@@ -267,7 +274,7 @@ class ServiceRunner:
             raise SystemExit(f"eval login failed: HTTP {res.status_code}")
         self.token = res.json()["token"]
         self.chat_model = os.environ.get("CHAT_MODEL", DEFAULT_CHAT_MODEL)
-        self.judge_sem = threading.Semaphore(min(3, concurrency))
+        self.judge_sem = threading.Semaphore(min(2, concurrency))
 
     def ask(self, row: dict[str, Any]) -> dict[str, Any]:
         t0 = time.monotonic()

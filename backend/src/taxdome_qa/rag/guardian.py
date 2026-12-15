@@ -28,13 +28,20 @@ _URL = re.compile(r"https?://[^\s<>\"')\]]+", re.IGNORECASE)
 # corpus is a tax product; full-text markers would flag every answer).
 _TOPIC_PATTERNS = {
     "payments": re.compile(
-        r"\b(?:payments?|billing|invoices?|cards?|refunds?|charges?|subscriptions?)\b",
+        r"\b(?:payments?|billing|invoices?|cards?|refunds?|charges?|subscriptions?"
+        r"|stripe|payouts?|chargebacks?|disput\w*|prepayments?|deposits?"
+        r"|ach|sepa|google pay|apple pay|amex|american express)\b",
         re.IGNORECASE,
     ),
     "permissions": re.compile(
-        r"\b(?:permissions?|roles?|access rights|admin rights)\b", re.IGNORECASE
+        r"\b(?:permissions?|roles?|access rights|admin rights|team members?"
+        r"|teammates?|employees?|firm owner|ownership)\b",
+        re.IGNORECASE,
     ),
-    "tax": re.compile(r"\b(?:tax(?:es|ation)?|1099|w-?9|vat)\b", re.IGNORECASE),
+    "tax": re.compile(
+        r"\b(?:tax(?:es|ation)?|1099|w-?9|vat|irs|transcripts?|7216|caf)\b",
+        re.IGNORECASE,
+    ),
 }
 _SENSITIVE = re.compile(
     "|".join(p.pattern for p in _TOPIC_PATTERNS.values()), re.IGNORECASE
