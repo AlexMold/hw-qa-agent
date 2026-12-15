@@ -1,0 +1,77 @@
+{
+ "browser": "playwright",
+ "docker": true,
+ "ok": 16,
+ "fail": 0,
+ "challenged": 0,
+ "pages": [
+  {
+   "url": "https://help.taxdome.com/article/1013-stripe-integration-basic-add-pads-payment-method",
+   "path": "corpus/article_1013-stripe-integration-basic-add-pads-payment-method.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/1005-recurring-invoices-list-basic-view-balance-statuses",
+   "path": "corpus/article_1005-recurring-invoices-list-basic-view-balance-statuses.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/100-adding-accounts",
+   "path": "corpus/article_100-adding-accounts.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/1003-recurring-invoices-basic-edit-manage-schedule-delete",
+   "path": "corpus/article_1003-recurring-invoices-basic-edit-manage-schedule-delete.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/1004-stripe-integration-basic-add-becs-payment-method",
+   "path": "corpus/article_1004-stripe-integration-basic-add-becs-payment-method.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/102-how-to-sync-your-email-with-taxdome",
+   "path": "corpus/article_102-how-to-sync-your-email-with-taxdome.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/1032-payroll-initial-taxdome-setup",
+   "path": "corpus/article_1032-payroll-initial-taxdome-setup.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/1031-jobs-basic-link-job-to-jobs",
+   "path": "corpus/article_1031-jobs-basic-link-job-to-jobs.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/1034-payroll-get-documents-from-your-clients",
+   "path": "corpus/article_1034-payroll-get-documents-from-your-clients.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/1033-payroll-configure-processes-in-taxdome",
+   "path": "corpus/article_1033-payroll-configure-processes-in-taxdome.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/104-your-all-in-one-notification-center-inbox",
+   "path": "corpus/article_104-your-all-in-one-notification-center-inbox.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/1044-pipelines-conditions-advanced-sending-different-contracts-to-new-returning-clients",
+   "path": "corpus/article_1044-pipelines-conditions-advanced-sending-different-contracts-to-new-returning-clients.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/106-pipelines-create-setup",
+   "path": "corpus/article_106-pipelines-create-setup.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/1045-pipelines-conditions-discounts-for-returning-clients",
+   "path": "corpus/article_1045-pipelines-conditions-discounts-for-returning-clients.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/1066-tags-in-pipelines",
+   "path": "corpus/article_1066-tags-in-pipelines.md"
+  },
+  {
+   "url": "https://help.taxdome.com/article/105-tasks-pipelines-jobs-explained",
+   "path": "corpus/article_105-tasks-pipelines-jobs-explained.md"
+  }
+ ],
+ "errors": [],
+ "content_match": 16,
+ "sample_size": 16,
+ "total_corpus_pages": 694
+}

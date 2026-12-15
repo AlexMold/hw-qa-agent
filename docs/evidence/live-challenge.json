@@ -1,0 +1,13 @@
+{
+ "exit_code": 1,
+ "diagnostic": "live crawl degraded: ok=0 challenged=1 fail=0 of 1; committed snapshot untouched",
+ "challenged": 1,
+ "ok": 0,
+ "fail": 0,
+ "previous_page_count": 694,
+ "snapshot_sha_before": "3585ba7bbe6e7c225dc43f6356d7fb38a2c21a2022264f1a4163a6da06acfaa2",
+ "snapshot_sha_after": "3585ba7bbe6e7c225dc43f6356d7fb38a2c21a2022264f1a4163a6da06acfaa2",
+ "ci_fallback": "snapshot",
+ "alert": true,
+ "challenge_source": "controlled-local-fixture"
+}
