@@ -53,15 +53,15 @@ Acceptance: R6.S1, R6.S2, R5.S5 pass · Verify: `pytest backend/tests/test_limit
 - NFR measurement: cold start = CF dashboard/wrangler tail sleep→/health-200 timestamp; latency = k6 against the deployed warm URL. R6.S2 and R5.S5 (CF-observed) lock at Checkpoint 13-14; local rate logic at 7-9.
 
 ### 10. Gold set + eval runner — risk: normal, size: M
-- [ ] Author 60 GoldQuestions (50 in-corpus across payments/permissions/tax/how-to + 10 out) with reference answers/expected citations/topics; `python -m eval.run` with fixed judge JUDGE_MODEL=glm-5.3 + pinned rubric: acceptable ≥85%, citation precision ≥90% (denominator 50), abstention ≥9/10, advisory coverage 100% on sensitive, retrieval/ttft/total p95, cost; human spot check reported outside exit code; CHAT_MODEL quality-switch fallback to gpt-oss-120b (D015).
+- [x] Author 60 GoldQuestions (50 in-corpus across payments/permissions/tax/how-to + 10 out) with reference answers/expected citations/topics; `python -m eval.run` with fixed judge JUDGE_MODEL=glm-5.3 + pinned rubric: acceptable ≥85%, citation precision ≥90% (denominator 50), abstention ≥9/10, advisory coverage 100% on sensitive, retrieval/ttft/total p95, cost; human spot check reported outside exit code; CHAT_MODEL quality-switch fallback to gpt-oss-120b (D015).
 Acceptance: R9.S1, R9.S2, R9.S3 pass · Verify: `python -m eval.run --local` · Depends: 6, 7, 8, 9 · Files: eval/gold/questions.jsonl, eval/run.py, eval/metrics.py, eval/judge.py, eval/tests/test_eval.py · Req: R9
 
 ### 11. Tracing + feedback + analytics + retention + contract refresh — risk: normal, size: M
-- [ ] Trace/Span writes per turn (sanitize/retrieve/gate/answer/guard/store/breaker, each created_at) to D1 + structured stdout JSON (no raw question text; agentId allowed); POST /api/feedback (comment sanitized); query_events analytics (cost feeds the spend cap); `python -m eval.export_events` JSONL/CSV; nightly 30-day retention DELETE Worker cron handler; re-dump contracts/openapi.json after the final route change + regenerate frontend types.
+- [x] Trace/Span writes per turn (sanitize/retrieve/gate/answer/guard/store/breaker, each created_at) to D1 + structured stdout JSON (no raw question text; agentId allowed); POST /api/feedback (comment sanitized); query_events analytics (cost feeds the spend cap); `python -m eval.export_events` JSONL/CSV; nightly 30-day retention DELETE Worker cron handler; re-dump contracts/openapi.json after the final route change + regenerate frontend types.
 Acceptance: R7.S1, R7.S2, R7.S3 pass · Verify: `pytest backend/tests/test_tracing.py backend/tests/test_feedback.py -q && python -m eval.export_events --dry-run && bash scripts/check-openapi-drift.sh` · Depends: 5, 6 · Files: backend/src/taxdome_qa/store/tracing.py, backend/src/taxdome_qa/api/feedback.py, eval/export_events.py, deploy/retention-cron.ts, backend/tests/test_tracing.py, backend/tests/test_feedback.py, contracts/openapi.json · Req: R7
 
 ### 12. Chat web UI — risk: normal, size: M
-- [ ] React + assistant-ui chat (useExternalStoreRuntime over the SSE contract), login form + Bearer + 401→login, source links, thumbs-down + comment, multi-turn thread + new-session control, openapi-fetch generated client; regenerate types from the final contract.
+- [x] React + assistant-ui chat (useExternalStoreRuntime over the SSE contract), login form + Bearer + 401→login, source links, thumbs-down + comment, multi-turn thread + new-session control, openapi-fetch generated client; regenerate types from the final contract.
 Acceptance: R8.S1, R8.S2, R8.S3 pass · Verify: `cd web && tsc --noEmit && vitest run && npx playwright test` · Depends: 6, 11 · Files: web/src/App.tsx, web/src/runtime.tsx, web/src/Login.tsx, web/src/api/client.ts, web/src/App.test.tsx, web/e2e/chat.spec.ts · Req: R8
 
 ### 13. Deploy to Cloudflare + cost — risk: high, size: M
@@ -84,7 +84,7 @@ Acceptance: R11.S1, R11.S2, R11.S3 pass · Verify: `bash scripts/check-docs.sh` 
 - [x] gates green · guardian cite-or-abstain · breakers OPEN/HALF_OPEN/CLOSED (min sample, 429 excluded, embeddings-OPEN error, lazy probe) · injection guardrail · spend cap · local 429 over limits · locked tests GREEN: R5.S3, R12.S1–S3, R6.S1 · reviewed by the Coordinator's fresh adversarial reviewer, then auto-advance
 
 ### Checkpoint after tasks 10-12
-- [ ] gates green · eval exit 0 (≥85%/≥90%/≥9/10/advisory 100%, judge glm-5.3) · trace/feedback/export · contract re-dumped + types regenerated · web chat multi-turn + login/401 · locked tests GREEN: R9.S1–S3, R7.S1–S3, R8.S1–S3 · reviewed by the Coordinator's fresh adversarial reviewer, then auto-advance
+- [x] gates green · eval exit 0 (≥85%/≥90%/≥9/10/advisory 100%, judge glm-5.3) · trace/feedback/export · contract re-dumped + types regenerated · web chat multi-turn + login/401 · locked tests GREEN: R9.S1–S3, R7.S1–S3, R8.S1–S3 · reviewed by the Coordinator's fresh adversarial reviewer, then auto-advance
 
 ### Checkpoint after tasks 13-14
 - [ ] gates green · idempotent deploy to public URL · CF-observed nightly refresh (workflow_dispatch evidence) + cold start + warm latency · docs/proposal complete · locked tests GREEN: R2.S2, R6.S2, R5.S5, R10.S1–S3, R11.S1–S3 · reviewed by the Coordinator's fresh adversarial reviewer, then auto-advance
