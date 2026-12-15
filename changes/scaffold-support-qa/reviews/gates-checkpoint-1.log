@@ -231,3 +231,110 @@ $ bash scripts/check-openapi-drift.sh; echo EXIT=0
 openapi drift ok: snapshot and schema.ts match
 EXIT=0
 ```
+
+
+gates@54da3f9: bash scripts/gates.sh; cd backend && .venv/bin/pytest tests/test_schema_cost.py (RED control: 0001 cost reverted to REAL in temp copy, then restored)
+
+```
+$ bash scripts/gates.sh
+== gate: ruff ==
+All checks passed!
+== gate: mypy ==
+Success: no issues found in 10 source files
+== gate: pytest ==
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/taxdome-help-qa/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 5 items
+
+tests/test_schema_cost.py ..                                             [ 40%]
+tests/test_smoke.py ...                                                  [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/taxdome-help-qa/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 5 passed, 1 warning in 0.18s =========================
+== gate: import-linter ==
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 8 files, 1 dependencies.
+---------------------------------
+
+backend layers api -> rag -> retrieval/llm/store KEPT
+
+Contracts: 1 kept, 0 broken.
+== gate: eslint ==
+== gate: tsc ==
+== gate: vitest ==
+
+ RUN  v5.1.2 /workspace/taxdome-help-qa/web
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:26:58
+   Duration  499ms (environment 73%, setup 14%, tests 7%, import 4%, transform 1%)
+
+== gate: dependency-cruiser ==
+
+✔ no dependency violations found (12 modules, 9 dependencies cruised)
+
+== gate: openapi-drift ==
+openapi drift ok: snapshot and schema.ts match
+== gate: gitleaks ==
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+[90m3:27PM[0m [32mINF[0m [1mscanned ~593988 bytes (593.99 KB) in 93ms[0m
+[90m3:27PM[0m [32mINF[0m [1mno leaks found[0m
+== gate: hadolint ==
+negative smoke ok: ruff (exit 1)
+negative smoke ok: mypy (exit 1)
+negative smoke ok: pytest (exit 1)
+negative smoke ok: import-linter (exit 1)
+negative smoke ok: eslint (exit 1)
+negative smoke ok: tsc (exit 2)
+negative smoke ok: vitest (exit 1)
+negative smoke ok: dependency-cruiser (exit 2)
+negative smoke ok: openapi-drift (exit 1)
+negative smoke ok: openapi-drift (exit 1)
+negative smoke ok: gitleaks (exit 1)
+negative smoke ok: hadolint (exit 1)
+gate suite ok: 11 gates + negative smokes in 7s (<60s)
+EXIT=0
+
+$ cd backend && .venv/bin/pytest tests/test_schema_cost.py -v   # after fix (INTEGER)
+tests/test_schema_cost.py ..                                             [100%]
+2 passed in 0.00s
+EXIT=0
+
+$ # RED control: sed cost INTEGER -> REAL in deploy/migrations/0001_init.sql, run new test, restore
+tests/test_schema_cost.py FF                                             [100%]
+FAILED tests/test_schema_cost.py::test_cost_columns_are_integer_micro_usd - AssertionError: ('traces', 'REAL')
+FAILED tests/test_schema_cost.py::test_cost_aggregate_is_exact - AssertionError: assert 'real' == 'integer'
+2 failed in 0.02s
+EXIT=1
+```
