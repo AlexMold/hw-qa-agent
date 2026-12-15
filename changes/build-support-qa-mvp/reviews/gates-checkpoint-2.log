@@ -1,0 +1,542 @@
+red@5618eca056ead4df019618a600b08238df4f4da5: sh tests/run-locked.sh tests/backend/test_sanitize.py tests/backend/test_sessions.py tests/backend/test_pipeline.py
+FFFFFFFFFFFFFFFFF                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_r5_s4_pii_redacted_before_llm_and_storage ________________
+
+client = <starlette.testclient.TestClient object at 0x1087347d0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyMiwiZXhwIjoxNzk3NDUwMzIyLCJhZ2VudElkIjoiYW5uIn0.VsJYWfoDCY8JkDktrYEvCvAIOidGg0Zfr1JO39mCeHI'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+mock_ai = <harness.MockWorkersAI object at 0x10839bce0>
+db = PosixPath('/tmp/pytest-of-user/pytest-24/test_r5_s4_pii_redacted_before0/d1.db')
+capfd = <_pytest.capture.CaptureFixture object at 0x1085b2990>
+
+    def test_r5_s4_pii_redacted_before_llm_and_storage(
+        client, token, index_ready, mock_ai, db, capfd
+    ) -> None:
+        """[R5.S4] PII replaced with tokens BEFORE any LLM call and before logging."""
+        capfd.readouterr()  # drain boot noise
+>       _, events = ask(client, token, PII_QUESTION)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/backend/test_sanitize.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x1087347d0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyMiwiZXhwIjoxNzk3NDUwMzIyLCJhZ2VudElkIjoiYW5uIn0.VsJYWfoDCY8JkDktrYEvCvAIOidGg0Zfr1JO39mCeHI'
+question = 'Client John Smith (john.smith@example.com, +1 555 123 4567, account 123456789, card 4111 1111 1111 1111) asks how to reset a password.'
+session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+______________________ test_i2_no_raw_question_in_stdout _______________________
+
+client = <starlette.testclient.TestClient object at 0x10875e8d0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyMiwiZXhwIjoxNzk3NDUwMzIyLCJhZ2VudElkIjoiYW5uIn0.VsJYWfoDCY8JkDktrYEvCvAIOidGg0Zfr1JO39mCeHI'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+capfd = <_pytest.capture.CaptureFixture object at 0x10875eab0>
+
+    def test_i2_no_raw_question_in_stdout(client, token, index_ready, capfd) -> None:
+        """Invariant I2: stdout never contains raw question text or client PII."""
+        capfd.readouterr()
+>       ask(client, token, PII_QUESTION)
+
+tests/backend/test_sanitize.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x10875e8d0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyMiwiZXhwIjoxNzk3NDUwMzIyLCJhZ2VudElkIjoiYW5uIn0.VsJYWfoDCY8JkDktrYEvCvAIOidGg0Zfr1JO39mCeHI'
+question = 'Client John Smith (john.smith@example.com, +1 555 123 4567, account 123456789, card 4111 1111 1111 1111) asks how to reset a password.'
+session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+________________ test_r4_s1_create_persist_agent_scoped_reload _________________
+
+client = <starlette.testclient.TestClient object at 0x1087f6030>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyMywiZXhwIjoxNzk3NDUwMzIzLCJhZ2VudElkIjoiYW5uIn0.8ON46-kGI1QTIO0UUrMtMNDK2i-Cyxo1aMSjNuenKsw'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+db = PosixPath('/tmp/pytest-of-user/pytest-24/test_r4_s1_create_persist_agen0/d1.db')
+
+    def test_r4_s1_create_persist_agent_scoped_reload(client, token, index_ready, db) -> None:
+        """[R4.S1] chat creates Session+Turn in the store; GET reloads turns for the owner."""
+>       res, events = ask(client, token, "how do I reset a password?")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/backend/test_sessions.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x1087f6030>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyMywiZXhwIjoxNzk3NDUwMzIzLCJhZ2VudElkIjoiYW5uIn0.8ON46-kGI1QTIO0UUrMtMNDK2i-Cyxo1aMSjNuenKsw'
+question = 'how do I reset a password?', session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+_________________________ test_r4_s2_followup_context __________________________
+
+client = <starlette.testclient.TestClient object at 0x1087c7290>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyMywiZXhwIjoxNzk3NDUwMzIzLCJhZ2VudElkIjoiYW5uIn0.8ON46-kGI1QTIO0UUrMtMNDK2i-Cyxo1aMSjNuenKsw'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+mock_ai = <harness.MockWorkersAI object at 0x10875e9f0>
+db = PosixPath('/tmp/pytest-of-user/pytest-24/test_r4_s2_followup_context0/d1.db')
+
+    def test_r4_s2_followup_context(client, token, index_ready, mock_ai, db) -> None:
+        """[R4.S2] turn appends; history = last 6 turns <=1500 tokens; retrieval query =
+        current sanitized question + previous sanitized question."""
+>       _, ev1 = ask(client, token, "how do I reset a password?")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/backend/test_sessions.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x1087c7290>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyMywiZXhwIjoxNzk3NDUwMzIzLCJhZ2VudElkIjoiYW5uIn0.8ON46-kGI1QTIO0UUrMtMNDK2i-Cyxo1aMSjNuenKsw'
+question = 'how do I reset a password?', session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+___________________________ test_r4_s3_session_full ____________________________
+
+client = <starlette.testclient.TestClient object at 0x1087c6150>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyNCwiZXhwIjoxNzk3NDUwMzI0LCJhZ2VudElkIjoiYW5uIn0.NSC2tbqxSfv9mjbXTiEE_hq6PdjsmypqYTobiEIQs0M'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+db = PosixPath('/tmp/pytest-of-user/pytest-24/test_r4_s3_session_full0/d1.db')
+
+    def test_r4_s3_session_full(client, token, index_ready, db) -> None:
+        """[R4.S3] > 50 turns -> 422 session_full."""
+        seed_session(db, "s-full", "ann", turn_count=50)
+        res = client.post(
+            "/api/chat",
+            json={"question": "one more question", "session_id": "s-full"},
+            headers=bearer(token),
+        )
+>       assert res.status_code == 422, f"expected 422, got {res.status_code}"
+E       AssertionError: expected 422, got 501
+E       assert 501 == 422
+E        +  where 501 = <Response [501 Not Implemented]>.status_code
+
+tests/backend/test_sessions.py:84: AssertionError
+__________________________ test_r4_s3_session_expired __________________________
+
+client = <starlette.testclient.TestClient object at 0x10875ff50>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyNCwiZXhwIjoxNzk3NDUwMzI0LCJhZ2VudElkIjoiYW5uIn0.NSC2tbqxSfv9mjbXTiEE_hq6PdjsmypqYTobiEIQs0M'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+db = PosixPath('/tmp/pytest-of-user/pytest-24/test_r4_s3_session_expired0/d1.db')
+
+    def test_r4_s3_session_expired(client, token, index_ready, db) -> None:
+        """[R4.S3] idle > 7 days -> 422 session_expired."""
+        seed_session(db, "s-idle", "ann", turn_count=1, idle_days=8)
+        res = client.post(
+            "/api/chat",
+            json={"question": "still there?", "session_id": "s-idle"},
+            headers=bearer(token),
+        )
+>       assert res.status_code == 422, f"expected 422, got {res.status_code}"
+E       AssertionError: expected 422, got 501
+E       assert 501 == 422
+E        +  where 501 = <Response [501 Not Implemented]>.status_code
+
+tests/backend/test_sessions.py:96: AssertionError
+_________________________ test_r4_s3_invalid_question __________________________
+
+client = <starlette.testclient.TestClient object at 0x108872000>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyNSwiZXhwIjoxNzk3NDUwMzI1LCJhZ2VudElkIjoiYW5uIn0.SUsk1Ck8Qs7DNs9rMRsa7zvpwWnx3Kk3s2orEj7coOA'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+
+    def test_r4_s3_invalid_question(client, token, index_ready) -> None:
+        """[R4.S3] empty or > 2000 chars -> 422 invalid_question."""
+        for q in ("", "x" * 2001):
+            res = client.post("/api/chat", json={"question": q}, headers=bearer(token))
+            assert res.status_code == 422, f"expected 422 for len={len(q)}, got {res.status_code}"
+>           assert "invalid_question" in res.text
+E           assert 'invalid_question' in '{"detail":[{"type":"string_too_short","loc":["body","question"],"msg":"String should have at least 1 character","input":"","ctx":{"min_length":1}}]}'
+E            +  where '{"detail":[{"type":"string_too_short","loc":["body","question"],"msg":"String should have at least 1 character","input":"","ctx":{"min_length":1}}]}' = <Response [422 Unprocessable Entity]>.text
+
+tests/backend/test_sessions.py:105: AssertionError
+_______________________ test_r4_s3_atomic_turn_increment _______________________
+
+client = <starlette.testclient.TestClient object at 0x10886f8f0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyNSwiZXhwIjoxNzk3NDUwMzI1LCJhZ2VudElkIjoiYW5uIn0.SUsk1Ck8Qs7DNs9rMRsa7zvpwWnx3Kk3s2orEj7coOA'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+db = PosixPath('/tmp/pytest-of-user/pytest-24/test_r4_s3_atomic_turn_increme0/d1.db')
+
+    def test_r4_s3_atomic_turn_increment(client, token, index_ready, db) -> None:
+        """[R4.S3] two concurrent posts at turn 50: exactly one succeeds (atomic increment)."""
+        seed_session(db, "s-race", "ann", turn_count=49)
+    
+        def post() -> int:
+            res = client.post(
+                "/api/chat",
+                json={"question": "race question", "session_id": "s-race"},
+                headers=bearer(token),
+            )
+            return res.status_code
+    
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            codes = list(pool.map(lambda _: post(), range(2)))
+>       assert sorted(codes) == [200, 422], f"exactly one winner at turn 50, got {codes}"
+E       AssertionError: exactly one winner at turn 50, got [501, 501]
+E       assert [501, 501] == [200, 422]
+E         
+E         At index 0 diff: 501 != 200
+E         Use -v to get more diff
+
+tests/backend/test_sessions.py:122: AssertionError
+______________________ test_i5_cross_agent_read_forbidden ______________________
+
+client = <starlette.testclient.TestClient object at 0x10886e510>
+login = <function login.<locals>._login at 0x10885e5c0>
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+
+    def test_i5_cross_agent_read_forbidden(client, login, index_ready) -> None:
+        """Invariant I5: cross-agent GET /api/sessions/{id} -> 403."""
+        ann = do_login(client, "ann")
+>       _, events = ask(client, ann, "how do I reset a password?")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/backend/test_sessions.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x10886e510>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyNiwiZXhwIjoxNzk3NDUwMzI2LCJhZ2VudElkIjoiYW5uIn0.8RV91EfDHNxQrjPz-v2mIkY0SDi_6J1VTUzTRI4UwLk'
+question = 'how do I reset a password?', session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+__________________ test_i1_agentid_only_from_verified_claims ___________________
+
+client = <starlette.testclient.TestClient object at 0x108871490>
+login = <function login.<locals>._login at 0x1087ef7e0>
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+
+    def test_i1_agentid_only_from_verified_claims(client, login, index_ready) -> None:
+        """Invariant I1: a client-supplied agent id is ignored; scope = JWT agentId."""
+        token = do_login(client, "ann")
+        res = client.post(
+            "/api/chat",
+            json={"question": "how do I reset a password?", "agent_id": "mallory"},
+            headers=bearer(token),
+        )
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code}"
+E       AssertionError: chat missing behavior: 501
+E       assert 501 == 200
+E        +  where 501 = <Response [501 Not Implemented]>.status_code
+
+tests/backend/test_sessions.py:147: AssertionError
+_____________________ test_r5_s1_grounded_streamed_answer ______________________
+
+client = <starlette.testclient.TestClient object at 0x10886ea80>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyNywiZXhwIjoxNzk3NDUwMzI3LCJhZ2VudElkIjoiYW5uIn0.Ab063t2ZFQgPNbXpKBf9GVz_qPV_SFPBF4wjXKpruyc'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+mock_ai = <harness.MockWorkersAI object at 0x1088a8920>
+
+    def test_r5_s1_grounded_streamed_answer(client, token, index_ready, mock_ai) -> None:
+        """[R5.S1] sources event right after retrieval, then tokens; steps; <=600 tokens;
+        >=1 citation whose canonicalized URL is in the retrieved set."""
+        url = chunk0_url()
+>       res, events = ask(client, token, "how do I reset a password?")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/backend/test_pipeline.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x10886ea80>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyNywiZXhwIjoxNzk3NDUwMzI3LCJhZ2VudElkIjoiYW5uIn0.Ab063t2ZFQgPNbXpKBf9GVz_qPV_SFPBF4wjXKpruyc'
+question = 'how do I reset a password?', session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+__________ test_i3_citation_canonicalization_and_hallucination_strip ___________
+
+client = <starlette.testclient.TestClient object at 0x10875e8a0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyOCwiZXhwIjoxNzk3NDUwMzI4LCJhZ2VudElkIjoiYW5uIn0.TTFzX4YNza0qSbsqmYZRXWdaehjJWo9n-K2ekbUJyyA'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+mock_ai = <harness.MockWorkersAI object at 0x1087354f0>
+
+    def test_i3_citation_canonicalization_and_hallucination_strip(
+        client, token, index_ready, mock_ai
+    ) -> None:
+        """Invariant I3: trailing-slash/fragment variant canonicalized into the retrieved
+        set; hallucinated and external URLs stripped. [R5.S1]"""
+        url = chunk0_url()
+        variant = url.rstrip("/") + "/#section-2"
+        fake = "https://help.taxdome.com/en/articles/definitely-not-in-corpus-xyz"
+        evil = "https://evil.example.com/steal"
+        mock_ai.chat_script = [
+            {"type": "ok", "answer": f"1. Do this.\n2. Do that.\nSources: {variant} {fake} {evil}"}
+        ]
+>       _, events = ask(client, token, "how do I reset a password?")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/backend/test_pipeline.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x10875e8a0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyOCwiZXhwIjoxNzk3NDUwMzI4LCJhZ2VudElkIjoiYW5uIn0.TTFzX4YNza0qSbsqmYZRXWdaehjJWo9n-K2ekbUJyyA'
+question = 'how do I reset a password?', session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+_________________ test_r5_s2_abstention_below_cosine_threshold _________________
+
+client = <starlette.testclient.TestClient object at 0x1088b77d0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyOCwiZXhwIjoxNzk3NDUwMzI4LCJhZ2VudElkIjoiYW5uIn0.TTFzX4YNza0qSbsqmYZRXWdaehjJWo9n-K2ekbUJyyA'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+mock_ai = <harness.MockWorkersAI object at 0x1088b5b80>
+
+    def test_r5_s2_abstention_below_cosine_threshold(client, token, index_ready, mock_ai) -> None:
+        """[R5.S2] top bge-m3 cosine below the calibrated threshold -> abstention SSE
+        event and NO LLM call."""
+        mock_ai.embed_mode = "orthogonal"
+>       _, events = ask(client, token, "what is the airspeed velocity of an unladen swallow?")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/backend/test_pipeline.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x1088b77d0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyOCwiZXhwIjoxNzk3NDUwMzI4LCJhZ2VudElkIjoiYW5uIn0.TTFzX4YNza0qSbsqmYZRXWdaehjJWo9n-K2ekbUJyyA'
+question = 'what is the airspeed velocity of an unladen swallow?'
+session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+_________________ test_r5_s6_pre_token_failure_falls_back_once _________________
+
+client = <starlette.testclient.TestClient object at 0x10886e4b0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyOSwiZXhwIjoxNzk3NDUwMzI5LCJhZ2VudElkIjoiYW5uIn0.3B2G4pKZ-bOymWlpJ9S-MOC0vV9tgcYNnw0Go53fenU'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+mock_ai = <harness.MockWorkersAI object at 0x1087c4ad0>
+
+    def test_r5_s6_pre_token_failure_falls_back_once(client, token, index_ready, mock_ai) -> None:
+        """[R5.S6] primary 5xx before first token -> retry once with CHAT_FALLBACK_MODEL."""
+        mock_ai.chat_script = ["fail500", "ok"]
+>       _, events = ask(client, token, "how do I reset a password?")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/backend/test_pipeline.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x10886e4b0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyOSwiZXhwIjoxNzk3NDUwMzI5LCJhZ2VudElkIjoiYW5uIn0.3B2G4pKZ-bOymWlpJ9S-MOC0vV9tgcYNnw0Go53fenU'
+question = 'how do I reset a password?', session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+__________________ test_r5_s6_both_fail_error_no_partial_turn __________________
+
+client = <starlette.testclient.TestClient object at 0x1088b66c0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyOSwiZXhwIjoxNzk3NDUwMzI5LCJhZ2VudElkIjoiYW5uIn0.3B2G4pKZ-bOymWlpJ9S-MOC0vV9tgcYNnw0Go53fenU'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+mock_ai = <harness.MockWorkersAI object at 0x1087c5d90>
+db = PosixPath('/tmp/pytest-of-user/pytest-24/test_r5_s6_both_fail_error_no_0/d1.db')
+
+    def test_r5_s6_both_fail_error_no_partial_turn(client, token, index_ready, mock_ai, db) -> None:
+        """[R5.S6] fallback also fails -> SSE error, Trace outcome=error, no completed Turn."""
+        mock_ai.chat_script = ["fail500", "fail500"]
+>       _, events = ask(client, token, "how do I reset a password?")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/backend/test_pipeline.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x1088b66c0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkyOSwiZXhwIjoxNzk3NDUwMzI5LCJhZ2VudElkIjoiYW5uIn0.3B2G4pKZ-bOymWlpJ9S-MOC0vV9tgcYNnw0Go53fenU'
+question = 'how do I reset a password?', session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+______________ test_r5_s6_failure_after_stream_start_no_fallback _______________
+
+client = <starlette.testclient.TestClient object at 0x10875ccb0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkzMCwiZXhwIjoxNzk3NDUwMzMwLCJhZ2VudElkIjoiYW5uIn0.mfofSs62klT3j6uXzqZ5j9WWKv4m1Ht2TAOE29y1nJY'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+mock_ai = <harness.MockWorkersAI object at 0x1088a8230>
+db = PosixPath('/tmp/pytest-of-user/pytest-24/test_r5_s6_failure_after_strea0/d1.db')
+
+    def test_r5_s6_failure_after_stream_start_no_fallback(client, token, index_ready, mock_ai, db) -> None:
+        """[R5.S6] primary fails AFTER streaming started -> error event, no partial Turn,
+        no fallback retry (fallback is pre-first-token only)."""
+        mock_ai.chat_script = [{"type": "drop_after_2"}]
+>       _, events = ask(client, token, "how do I reset a password?")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/backend/test_pipeline.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x10875ccb0>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkzMCwiZXhwIjoxNzk3NDUwMzMwLCJhZ2VudElkIjoiYW5uIn0.mfofSs62klT3j6uXzqZ5j9WWKv4m1Ht2TAOE29y1nJY'
+question = 'how do I reset a password?', session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+_______________ test_r5_s6_store_failure_after_done_best_effort ________________
+
+client = <starlette.testclient.TestClient object at 0x1088e5b50>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkzMCwiZXhwIjoxNzk3NDUwMzMwLCJhZ2VudElkIjoiYW5uIn0.mfofSs62klT3j6uXzqZ5j9WWKv4m1Ht2TAOE29y1nJY'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+db = PosixPath('/tmp/pytest-of-user/pytest-24/test_r5_s6_store_failure_after0/d1.db')
+capfd = <_pytest.capture.CaptureFixture object at 0x1088e5fd0>
+
+    def test_r5_s6_store_failure_after_done_best_effort(client, token, index_ready, db, capfd) -> None:
+        """[R5.S6] D1 turn write fails after the stream completes -> answer delivered,
+        stdout JSON trace authoritative, post-done error event, no completed Turn.
+    
+        Failure injection = REAL SQL triggers on the test DB (completed-answer writes
+        abort), not an implementation hook.
+        """
+        con = db_connect(db)
+        con.executescript(
+            "CREATE TRIGGER fail_turn_insert BEFORE INSERT ON turns "
+            "WHEN length(NEW.answer) > 0 BEGIN SELECT RAISE(ABORT, 'd1 write failed'); END;"
+            "CREATE TRIGGER fail_turn_update BEFORE UPDATE ON turns "
+            "WHEN length(NEW.answer) > 0 BEGIN SELECT RAISE(ABORT, 'd1 write failed'); END;"
+        )
+        con.commit()
+        con.close()
+        capfd.readouterr()
+>       _, events = ask(client, token, "how do I reset a password?")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/backend/test_pipeline.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x1088e5b50>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2MzkzMCwiZXhwIjoxNzk3NDUwMzMwLCJhZ2VudElkIjoiYW5uIn0.mfofSs62klT3j6uXzqZ5j9WWKv4m1Ht2TAOE29y1nJY'
+question = 'how do I reset a password?', session_id = None
+
+    def ask(client: Any, token: str, question: str, session_id: str | None = None) -> tuple:
+        """POST /api/chat and parse the SSE stream. Asserts 200 first (RED on the 501 stub)."""
+        payload: dict = {"question": question}
+        if session_id:
+            payload["session_id"] = session_id
+        res = client.post("/api/chat", json=payload, headers=bearer(token))
+>       assert res.status_code == 200, f"chat missing behavior: {res.status_code} {res.text[:200]}"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: chat missing behavior: 501 {"detail":"not implemented"}
+
+tests/harness.py:357: AssertionError
+=============================== warnings summary ===============================
+backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/taxdome-help-qa/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/backend/test_sanitize.py::test_r5_s4_pii_redacted_before_llm_and_storage
+FAILED tests/backend/test_sanitize.py::test_i2_no_raw_question_in_stdout - As...
+FAILED tests/backend/test_sessions.py::test_r4_s1_create_persist_agent_scoped_reload
+FAILED tests/backend/test_sessions.py::test_r4_s2_followup_context - Assertio...
+FAILED tests/backend/test_sessions.py::test_r4_s3_session_full - AssertionErr...
+FAILED tests/backend/test_sessions.py::test_r4_s3_session_expired - Assertion...
+FAILED tests/backend/test_sessions.py::test_r4_s3_invalid_question - assert '...
+FAILED tests/backend/test_sessions.py::test_r4_s3_atomic_turn_increment - Ass...
+FAILED tests/backend/test_sessions.py::test_i5_cross_agent_read_forbidden - A...
+FAILED tests/backend/test_sessions.py::test_i1_agentid_only_from_verified_claims
+FAILED tests/backend/test_pipeline.py::test_r5_s1_grounded_streamed_answer - ...
+FAILED tests/backend/test_pipeline.py::test_i3_citation_canonicalization_and_hallucination_strip
+FAILED tests/backend/test_pipeline.py::test_r5_s2_abstention_below_cosine_threshold
+FAILED tests/backend/test_pipeline.py::test_r5_s6_pre_token_failure_falls_back_once
+FAILED tests/backend/test_pipeline.py::test_r5_s6_both_fail_error_no_partial_turn
+FAILED tests/backend/test_pipeline.py::test_r5_s6_failure_after_stream_start_no_fallback
+FAILED tests/backend/test_pipeline.py::test_r5_s6_store_failure_after_done_best_effort
+17 failed, 1 warning in 8.69s
+EXIT=1

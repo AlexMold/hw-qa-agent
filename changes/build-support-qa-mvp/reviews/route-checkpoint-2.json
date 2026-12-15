@@ -1,0 +1,10 @@
+{
+  "checkpoint": 2,
+  "tasks": [4, 5, 6],
+  "tier": "strong",
+  "classifier": "hard-rule",
+  "reason": "hard_rule: risk_high (task 4 PII sanitizer)",
+  "cycle": 0,
+  "pre_spawn_sha": "5618eca056ead4df019618a600b08238df4f4da5",
+  "implementer": "qwen-token-plan-individual/qwen4-max"
+}
