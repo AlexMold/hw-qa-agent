@@ -1,0 +1,54 @@
+name: deploy
+
+# Continuous redeploy (task 13, R10.S1): every push to master rebuilds the UI,
+# applies D1 migrations and redeploys the Worker + container. Idempotent.
+# nightly.yml keeps the 03:00 UTC index refresh; this workflow is the redeploy
+# on code changes. Requires repo secrets: CF_API_TOKEN (deploy scope: Workers
+# Scripts:Edit + Workers AI:Edit + D1:Edit), CF_ACCOUNT_ID, JWT_SECRET (>=32),
+# DEMO_PASSWORD. Setup order: docs/runbook.md.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build web UI (Workers Static Assets source)
+        run: cd web && npm ci && npm run build
+
+      - name: Apply D1 migrations (remote, idempotent)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: npx --yes wrangler d1 migrations apply taxdome-help-qa --remote --config deploy/wrangler.jsonc
+
+      - name: Deploy Worker + container (idempotent)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: npx --yes wrangler deploy --config deploy/wrangler.jsonc
+
+      # Runtime secrets live in the Worker, never in the repo (D009). The
+      # container reads them at start(); a changed secret applies on the next
+      # container start. secret put is idempotent.
+      - name: Sync runtime secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: |
+          printf '%s' "$JWT_SECRET" | npx --yes wrangler secret put JWT_SECRET --config deploy/wrangler.jsonc
+          printf '%s' "$DEMO_PASSWORD" | npx --yes wrangler secret put DEMO_PASSWORD --config deploy/wrangler.jsonc
+          printf '%s' "$CLOUDFLARE_API_TOKEN" | npx --yes wrangler secret put CF_API_TOKEN --config deploy/wrangler.jsonc

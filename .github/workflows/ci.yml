@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
 
 jobs:
@@ -36,12 +36,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build stub image
-        run: docker build -t qa-scaffold backend/
-      - name: Boot stub and check endpoints
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build web UI (baked into the image)
+        run: cd web && npm ci && npm run build
+      - name: Build production image (index rebuilt inside the build)
+        run: docker build -f deploy/Dockerfile -t taxdome-help-qa .
+      - name: Boot and check endpoints
         run: |
-          docker run -d --name qa-scaffold -p 8000:8000 qa-scaffold
-          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 1; done
+          docker run -d --name qa -p 8000:8000 \
+            -e JWT_SECRET=ci-boot-test-secret-0123456789abcdef \
+            -e DEMO_PASSWORD=ci-boot-test-password taxdome-help-qa
+          for i in $(seq 1 60); do curl -sf localhost:8000/health && break; sleep 1; done
           curl -sf localhost:8000/openapi.json >/dev/null
-          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"question":"q"}' localhost:8000/api/chat)" = "501"
-          docker rm -f qa-scaffold
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"password":"wrong","agent_name":"probe"}' localhost:8000/api/auth/login)" = "401"
+          curl -sf localhost:8000/ | grep -q 'id="root"'
+          docker rm -f qa
