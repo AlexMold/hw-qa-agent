@@ -4,4 +4,7 @@ Open issues deferred past the MVP deadline. Each entry says what, why, and what 
 
 | check | task | finding | verdict |
 |---|---|---|---|
-| — | — | No entries yet | — |
+| C7 | scaffold-cp1 | ports.py utcnow() returns local-tz aware time (datetime.now().astimezone()), not UTC; mixes formats with D1 created_at Z strings. Fix: datetime.now(timezone.utc). Trigger: MVP task 5/11 (stores). | DEGRADE |
+| C12 | scaffold-cp1 | FeedbackRequest.rating (1-5) in the OpenAPI contract has no schema column; proposal Data design omits rating. Reconcile: remove rating or add column in 0002+. Trigger: MVP task 11 (feedback). | DEGRADE |
+| S1 | scaffold-cp1 | gitleaks.toml allowlists reviews/gates-checkpoint-1.log; a secret pasted there passes the gate. Remove allowlist, redact log content at write time. Trigger: MVP security/deploy task. | DEGRADE |
+| S5 | scaffold-cp1 | No CVE audit gate (pip-audit/npm audit); base image python:3.12-slim is a mutable tag; CI actions pinned to major tags v4/v5. Add audits + digest pin. Trigger: MVP task 13 (deploy). | DEGRADE |
