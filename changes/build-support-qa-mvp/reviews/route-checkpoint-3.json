@@ -1,0 +1,10 @@
+{
+  "checkpoint": 3,
+  "tasks": [7, 8, 9],
+  "tier": "strong",
+  "classifier": "hard-rule",
+  "reason": "hard_rule: risk_high (tasks 7 guardian, 8 breakers+guardrails)",
+  "cycle": 0,
+  "pre_spawn_sha": "fb3c497f75e1524f3d2a18d14a646400dfb915a9",
+  "implementer": "qwen-token-plan-individual/qwen4-max"
+}

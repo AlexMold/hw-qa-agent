@@ -1062,3 +1062,20 @@ gates@8a23cdd147f42b5a4451b44ce12e92fce69932c5: anti-slop .
 {"file":"backend/tests/test_guardrails.py","deficit_score":6.15280516284586,"issues":[{"rule":"pass_placeholder","line":61,"severity":"high","symbol":"FakeEvents.add_event"}],"semantic":0}
 {"file":"backend/tests/test_limits.py","deficit_score":0.0,"issues":[],"semantic":0}
 EXIT=0
+
+gates@968b31117c1003d52192f7b197c78d46ef9247f9: sh tests/run-locked.sh tests/backend/test_guardian.py tests/backend/test_breaker.py tests/backend/test_guardrails.py tests/backend/test_limits.py
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+13 passed, 1 warning in 9.81s
+EXIT=0
+
+gates@968b31117c1003d52192f7b197c78d46ef9247f9: bash scripts/gates.sh
+negative smoke ok: gitleaks (exit 1)
+negative smoke ok: hadolint (exit 1)
+gate suite ok: 11 gates + negative smokes in 9s (<60s)
+EXIT=0
+
+gates@968b31117c1003d52192f7b197c78d46ef9247f9: anti-slop .
+EXIT=0
+{"file":"backend/tests/test_limits.py","deficit_score":0.0,"issues":[],"semantic":0}
