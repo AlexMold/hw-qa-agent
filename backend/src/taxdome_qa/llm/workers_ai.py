@@ -101,7 +101,13 @@ class WorkersAI:
                     obj = json.loads(payload)
                 except ValueError:
                     continue
+                # Two wire formats: legacy/mock {"response": "..."} and the
+                # OpenAI-compatible chunks real models emit (choices[].delta.content).
                 piece = obj.get("response")
+                if not piece:
+                    choices = obj.get("choices") or []
+                    if choices:
+                        piece = (choices[0].get("delta") or {}).get("content")
                 if piece:
                     yield piece
         if not saw_done:
