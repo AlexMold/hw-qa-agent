@@ -20,6 +20,7 @@ changes/**/reviews/scratch*/
 .tools/
 
 # generated / build artifacts
+web/test-results/
 dist/
 .coverage
 htmlcov/

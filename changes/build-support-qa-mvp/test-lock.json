@@ -1,0 +1,54 @@
+{
+  "lockCommit": "f1559d5078226e9b8d93b7a8fd3b3e124d38d349",
+  "redCommit": "f1559d5078226e9b8d93b7a8fd3b3e124d38d349",
+  "lockedFiles": [
+    "tests/backend/test_analytics.py",
+    "tests/backend/test_auth.py",
+    "tests/backend/test_breaker.py",
+    "tests/backend/test_feedback.py",
+    "tests/backend/test_guardian.py",
+    "tests/backend/test_guardrails.py",
+    "tests/backend/test_limits.py",
+    "tests/backend/test_pipeline.py",
+    "tests/backend/test_sanitize.py",
+    "tests/backend/test_sessions.py",
+    "tests/backend/test_tracing.py",
+    "tests/cli/test_eval.py",
+    "tests/cli/test_ingest.py",
+    "tests/cli/test_platform.py",
+    "tests/conftest.py",
+    "tests/harness.py",
+    "tests/run-locked.sh",
+    "web/e2e/chat.e2e.ts",
+    "web/e2e/fixtures.ts",
+    "web/playwright.config.ts"
+  ],
+  "serialCommand": "sh tests/run-locked.sh",
+  "checkpoints": {
+    "1": [
+      "tests/cli/test_ingest.py",
+      "tests/backend/test_auth.py"
+    ],
+    "2": [
+      "tests/backend/test_sanitize.py",
+      "tests/backend/test_sessions.py",
+      "tests/backend/test_pipeline.py"
+    ],
+    "3": [
+      "tests/backend/test_guardian.py",
+      "tests/backend/test_breaker.py",
+      "tests/backend/test_guardrails.py",
+      "tests/backend/test_limits.py"
+    ],
+    "4": [
+      "tests/cli/test_eval.py",
+      "tests/backend/test_tracing.py",
+      "tests/backend/test_feedback.py",
+      "tests/backend/test_analytics.py",
+      "web/e2e/chat.e2e.ts"
+    ],
+    "5": [
+      "tests/cli/test_platform.py"
+    ]
+  }
+}
