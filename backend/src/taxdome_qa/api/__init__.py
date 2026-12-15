@@ -15,6 +15,7 @@ from taxdome_qa.api.auth import (
     require_agent,
     validate_auth_config,
 )
+from taxdome_qa.store.d1 import D1Store
 
 router = APIRouter()
 
@@ -121,11 +122,40 @@ def chat(body: ChatRequest) -> ChatResponse:
 @router.get(
     "/api/sessions/{session_id}",
     response_model=SessionResponse,
-    responses={401: {"model": ErrorBody}, 501: {"model": ErrorResponse}},
-    dependencies=[Depends(require_agent)],
+    responses={
+        401: {"model": ErrorBody},
+        403: {"model": ErrorResponse},
+        404: {"model": ErrorResponse},
+    },
 )
-def get_session(session_id: str) -> SessionResponse:
-    raise HTTPException(status_code=501, detail="not implemented")
+def get_session(
+    session_id: str, request: Request, agent_id: str = Depends(require_agent)
+) -> SessionResponse:
+    """Agent-scoped reload (R4.S1, invariant I5): cross-agent read -> 403."""
+    store: D1Store = request.app.state.store
+    sess = store.get_session(session_id)
+    if sess is None:
+        raise HTTPException(status_code=404, detail="session_not_found")
+    if sess["agent_id"] != agent_id:
+        raise HTTPException(status_code=403, detail="forbidden")
+    turns = [
+        Turn(
+            id=t["id"],
+            seq=t["seq"],
+            question_sanitized=t["question_sanitized"],
+            answer=t["answer"],
+            created_at=t["created_at"],
+        )
+        for t in store.get_turns(session_id)
+    ]
+    return SessionResponse(
+        id=sess["id"],
+        agent_id=sess["agent_id"],
+        created_at=sess["created_at"],
+        last_active_at=sess["last_active_at"],
+        turn_count=sess["turn_count"],
+        turns=turns,
+    )
 
 
 @router.post(
