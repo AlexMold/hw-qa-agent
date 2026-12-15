@@ -1,0 +1,525 @@
+red@236ada784999a1f3f669d81b882c4e089ef92061: sh tests/run-locked.sh tests/cli/test_platform.py
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+________________________ test_r2_s2_nightly_ci_refresh _________________________
+
+    def test_r2_s2_nightly_ci_refresh() -> None:
+        """[R2.S2] CI cron at 03:00 UTC rebuilds + redeploys within 15 min.
+    
+        Evidence contract (docs/evidence/nightly-refresh.json):
+        {run_id, trigger, elapsed_minutes: <=15, exit_code: 0,
+         steps: ["rebuild", "wrangler deploy"]}
+        """
+        nightly = REPO / ".github" / "workflows" / "nightly.yml"
+        assert nightly.exists(), "nightly workflow missing"
+        text = nightly.read_text()
+        assert re.search(r"cron:\s*[\"']0 3 \* \* \*[\"']", text), "cron must be 0 3 * * *"
+        assert "wrangler deploy" in text, "nightly job must redeploy"
+>       ev = _evidence("nightly-refresh.json")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/cli/test_platform.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'nightly-refresh.json'
+
+    def _evidence(name: str) -> dict:
+        path = EVIDENCE / name
+>       assert path.exists(), f"evidence missing: docs/evidence/{name}"
+E       AssertionError: evidence missing: docs/evidence/nightly-refresh.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/docs/evidence/nightly-refresh.json').exists
+
+tests/cli/test_platform.py:26: AssertionError
+________________________ test_r5_s5_warm_latency_budget ________________________
+
+    def test_r5_s5_warm_latency_budget() -> None:
+        """[R5.S5] warm deployed latency at expected volume: retrieval p95 <= 300 ms,
+        first token <= 2 s, complete answer p95 <= 10 s (k6, scripts/load.js).
+    
+        Evidence contract (docs/evidence/latency-warm.json):
+        {tool: "k6", retrieval_p95_ms: <=300, ttft_p95_ms: <=2000,
+         total_p95_ms: <=10000, volume: "1000/day, bursts to 2 rps"}
+        """
+        assert (REPO / "scripts" / "load.js").exists(), "k6 load script missing"
+>       ev = _evidence("latency-warm.json")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/cli/test_platform.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'latency-warm.json'
+
+    def _evidence(name: str) -> dict:
+        path = EVIDENCE / name
+>       assert path.exists(), f"evidence missing: docs/evidence/{name}"
+E       AssertionError: evidence missing: docs/evidence/latency-warm.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/docs/evidence/latency-warm.json').exists
+
+tests/cli/test_platform.py:26: AssertionError
+_____________________ test_r6_s2_cold_start_and_keep_warm ______________________
+
+    def test_r6_s2_cold_start_and_keep_warm() -> None:
+        """[R6.S2] cold start /health 200 within 60 s; business-hours keep-warm cron.
+    
+        Evidence contract (docs/evidence/cold-start.json):
+        {sleep_to_ready_seconds: <=60, source: "wrangler tail"|"dashboard",
+         keep_warm_cron: true, business_hours: "Mon-Fri 08:00-20:00 UTC",
+         ttft_warm_seconds: <=2}
+        """
+        wrangler = (REPO / "deploy" / "wrangler.jsonc").read_text()
+        wrangler = re.sub(r"//.*", "", wrangler)
+        config = json.loads(wrangler)
+>       assert config.get("crons"), "keep-warm cron triggers missing in wrangler.jsonc"
+E       AssertionError: keep-warm cron triggers missing in wrangler.jsonc
+E       assert None
+E        +  where None = <built-in method get of dict object at 0x10c2de4c0>('crons')
+E        +    where <built-in method get of dict object at 0x10c2de4c0> = {'$schema': 'node_modules/wrangler/config-schema.json', 'name': 'taxdome-help-qa', 'compatibility_date': '2026-12-15',...databases': [{'binding': 'DB', 'database_name': 'taxdome-help-qa', 'database_id': 'REPLACE_WITH_D1_DATABASE_ID'}], ...}.get
+
+tests/cli/test_platform.py:75: AssertionError
+________________________ test_r10_s1_idempotent_deploy _________________________
+
+    def test_r10_s1_idempotent_deploy() -> None:
+        """[R10.S1] wrangler deploy twice from a clean checkout, both exit 0, service
+        reachable at a public URL (live /health check).
+    
+        Evidence contract (docs/evidence/deploy.json):
+        {url, clean_checkout: true, deploys: [{exit_code: 0}, {exit_code: 0}],
+         reviewer_access: "email", logs: "wrangler tail", tail_sample: str}
+        """
+>       ev = _evidence("deploy.json")
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/cli/test_platform.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'deploy.json'
+
+    def _evidence(name: str) -> dict:
+        path = EVIDENCE / name
+>       assert path.exists(), f"evidence missing: docs/evidence/{name}"
+E       AssertionError: evidence missing: docs/evidence/deploy.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/docs/evidence/deploy.json').exists
+
+tests/cli/test_platform.py:26: AssertionError
+________________ test_r10_s2_reviewer_access_and_observability _________________
+
+    def test_r10_s2_reviewer_access_and_observability() -> None:
+        """[R10.S2] reviewers log in with the emailed password; logs visible via
+        wrangler tail. Live probe: the deployed auth surface answers a wrong password
+        with the generic 401 (no secret needed)."""
+>       ev = _evidence("deploy.json")
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/cli/test_platform.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'deploy.json'
+
+    def _evidence(name: str) -> dict:
+        path = EVIDENCE / name
+>       assert path.exists(), f"evidence missing: docs/evidence/{name}"
+E       AssertionError: evidence missing: docs/evidence/deploy.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/docs/evidence/deploy.json').exists
+
+tests/cli/test_platform.py:26: AssertionError
+_____________________________ test_r10_s3_cost_cap _____________________________
+
+    def test_r10_s3_cost_cap() -> None:
+        """[R10.S3] monthly cost at 1,000 queries/day <= $75 (Workers Paid + container
+        + Workers AI + D1). Live arithmetic check via scripts/cost_estimate.py."""
+        proc = subprocess.run(
+            [str(VENV_PY), "scripts/cost_estimate.py"],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
+>       assert proc.returncode == 0, (
+            f"cost estimate missing behavior: exit {proc.returncode}: "
+            f"{(proc.stderr or proc.stdout)[-300:]}"
+        )
+E       AssertionError: cost estimate missing behavior: exit 2: /workspace/taxdome-help-qa/backend/.venv/bin/python: can't open file '/workspace/taxdome-help-qa/scripts/cost_estimate.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/workspace/taxdome-help-qa/backend/.venv/bin/python', 'scripts/cost_estimate.py...open file '/workspace/taxdome-help-qa/scripts/cost_estimate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/cli/test_platform.py:129: AssertionError
+___________________ test_r11_s1_proposal_sections_and_length ___________________
+
+    def test_r11_s1_proposal_sections_and_length() -> None:
+        """[R11.S1] proposal.md covers audience/problem, verifiable FR+NFR, how we
+        know it worked, rollout/handoff, risks/assumptions/open questions; <=1500 words."""
+        path = REPO / "proposal.md"
+>       assert path.exists(), "proposal.md missing"
+E       AssertionError: proposal.md missing
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/proposal.md').exists
+
+tests/cli/test_platform.py:144: AssertionError
+____________________ test_r11_s2_runbook_reproduces_deploy _____________________
+
+    def test_r11_s2_runbook_reproduces_deploy() -> None:
+        """[R11.S2] docs/runbook.md rebuilds the corpus, runs the eval and redeploys
+        with no manual UI steps; scripts/check-docs.sh passes."""
+        proc = subprocess.run(
+            ["bash", "scripts/check-docs.sh"],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
+>       assert proc.returncode == 0, (
+            f"docs check missing behavior: exit {proc.returncode}: "
+            f"{(proc.stderr or proc.stdout)[-300:]}"
+        )
+E       AssertionError: docs check missing behavior: exit 127: bash: scripts/check-docs.sh: No such file or directory
+E         
+E       assert 127 == 0
+E        +  where 127 = CompletedProcess(args=['bash', 'scripts/check-docs.sh'], returncode=127, stdout='', stderr='bash: scripts/check-docs.sh: No such file or directory\n').returncode
+
+tests/cli/test_platform.py:163: AssertionError
+______________________ test_r11_s3_cut_matrix_and_prompts ______________________
+
+    def test_r11_s3_cut_matrix_and_prompts() -> None:
+        """[R11.S3] docs/known-limits.md lists conscious cuts with production-gap
+        notes; docs/agent-prompts.md holds the agent prompts."""
+        limits = REPO / "docs" / "known-limits.md"
+        prompts = REPO / "docs" / "agent-prompts.md"
+        assert limits.exists() and limits.stat().st_size > 0, "docs/known-limits.md missing"
+>       assert prompts.exists() and prompts.stat().st_size > 0, "docs/agent-prompts.md missing"
+E       AssertionError: docs/agent-prompts.md missing
+E       assert (False)
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/docs/agent-prompts.md').exists
+
+tests/cli/test_platform.py:181: AssertionError
+=============================== warnings summary ===============================
+backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/taxdome-help-qa/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/cli/test_platform.py::test_r2_s2_nightly_ci_refresh - AssertionE...
+FAILED tests/cli/test_platform.py::test_r5_s5_warm_latency_budget - Assertion...
+FAILED tests/cli/test_platform.py::test_r6_s2_cold_start_and_keep_warm - Asse...
+FAILED tests/cli/test_platform.py::test_r10_s1_idempotent_deploy - AssertionE...
+FAILED tests/cli/test_platform.py::test_r10_s2_reviewer_access_and_observability
+FAILED tests/cli/test_platform.py::test_r10_s3_cost_cap - AssertionError: cos...
+FAILED tests/cli/test_platform.py::test_r11_s1_proposal_sections_and_length
+FAILED tests/cli/test_platform.py::test_r11_s2_runbook_reproduces_deploy - As...
+FAILED tests/cli/test_platform.py::test_r11_s3_cut_matrix_and_prompts - Asser...
+9 failed, 1 warning in 0.05s
+EXIT=1
+
+gates@63eff9ec66a59f90925e3f2e769ebd5c708e47e9: sh tests/run-locked.sh tests/cli/test_platform.py
+# CP5 PREPARATION PHASE: R10.S3 (cost) + R11.S1-S3 (docs) GREEN (4 passed).
+# R2.S2/R5.S5/R6.S2/R10.S1/R10.S2 stay RED: CF-observed evidence + live URL pending the user's manual deploy (Coordinator gathers post-deploy). No evidence fabricated.
+FFFFF....                                                                [100%]
+=================================== FAILURES ===================================
+________________________ test_r2_s2_nightly_ci_refresh _________________________
+
+    def test_r2_s2_nightly_ci_refresh() -> None:
+        """[R2.S2] CI cron at 03:00 UTC rebuilds + redeploys within 15 min.
+    
+        Evidence contract (docs/evidence/nightly-refresh.json):
+        {run_id, trigger, elapsed_minutes: <=15, exit_code: 0,
+         steps: ["rebuild", "wrangler deploy"]}
+        """
+        nightly = REPO / ".github" / "workflows" / "nightly.yml"
+        assert nightly.exists(), "nightly workflow missing"
+        text = nightly.read_text()
+        assert re.search(r"cron:\s*[\"']0 3 \* \* \*[\"']", text), "cron must be 0 3 * * *"
+        assert "wrangler deploy" in text, "nightly job must redeploy"
+>       ev = _evidence("nightly-refresh.json")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/cli/test_platform.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'nightly-refresh.json'
+
+    def _evidence(name: str) -> dict:
+        path = EVIDENCE / name
+>       assert path.exists(), f"evidence missing: docs/evidence/{name}"
+E       AssertionError: evidence missing: docs/evidence/nightly-refresh.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/docs/evidence/nightly-refresh.json').exists
+
+tests/cli/test_platform.py:26: AssertionError
+________________________ test_r5_s5_warm_latency_budget ________________________
+
+    def test_r5_s5_warm_latency_budget() -> None:
+        """[R5.S5] warm deployed latency at expected volume: retrieval p95 <= 300 ms,
+        first token <= 2 s, complete answer p95 <= 10 s (k6, scripts/load.js).
+    
+        Evidence contract (docs/evidence/latency-warm.json):
+        {tool: "k6", retrieval_p95_ms: <=300, ttft_p95_ms: <=2000,
+         total_p95_ms: <=10000, volume: "1000/day, bursts to 2 rps"}
+        """
+        assert (REPO / "scripts" / "load.js").exists(), "k6 load script missing"
+>       ev = _evidence("latency-warm.json")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/cli/test_platform.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'latency-warm.json'
+
+    def _evidence(name: str) -> dict:
+        path = EVIDENCE / name
+>       assert path.exists(), f"evidence missing: docs/evidence/{name}"
+E       AssertionError: evidence missing: docs/evidence/latency-warm.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/docs/evidence/latency-warm.json').exists
+
+tests/cli/test_platform.py:26: AssertionError
+_____________________ test_r6_s2_cold_start_and_keep_warm ______________________
+
+    def test_r6_s2_cold_start_and_keep_warm() -> None:
+        """[R6.S2] cold start /health 200 within 60 s; business-hours keep-warm cron.
+    
+        Evidence contract (docs/evidence/cold-start.json):
+        {sleep_to_ready_seconds: <=60, source: "wrangler tail"|"dashboard",
+         keep_warm_cron: true, business_hours: "Mon-Fri 08:00-20:00 UTC",
+         ttft_warm_seconds: <=2}
+        """
+        wrangler = (REPO / "deploy" / "wrangler.jsonc").read_text()
+        wrangler = re.sub(r"//.*", "", wrangler)
+        config = json.loads(wrangler)
+>       assert config.get("crons"), "keep-warm cron triggers missing in wrangler.jsonc"
+E       AssertionError: keep-warm cron triggers missing in wrangler.jsonc
+E       assert None
+E        +  where None = <built-in method get of dict object at 0x10856e4c0>('crons')
+E        +    where <built-in method get of dict object at 0x10856e4c0> = {'$schema': 'node_modules/wrangler/config-schema.json', 'name': 'taxdome-help-qa', 'main': 'worker.ts', 'compatibility_date': '2026-12-15', ...}.get
+
+tests/cli/test_platform.py:75: AssertionError
+________________________ test_r10_s1_idempotent_deploy _________________________
+
+    def test_r10_s1_idempotent_deploy() -> None:
+        """[R10.S1] wrangler deploy twice from a clean checkout, both exit 0, service
+        reachable at a public URL (live /health check).
+    
+        Evidence contract (docs/evidence/deploy.json):
+        {url, clean_checkout: true, deploys: [{exit_code: 0}, {exit_code: 0}],
+         reviewer_access: "email", logs: "wrangler tail", tail_sample: str}
+        """
+>       ev = _evidence("deploy.json")
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/cli/test_platform.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'deploy.json'
+
+    def _evidence(name: str) -> dict:
+        path = EVIDENCE / name
+>       assert path.exists(), f"evidence missing: docs/evidence/{name}"
+E       AssertionError: evidence missing: docs/evidence/deploy.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/docs/evidence/deploy.json').exists
+
+tests/cli/test_platform.py:26: AssertionError
+________________ test_r10_s2_reviewer_access_and_observability _________________
+
+    def test_r10_s2_reviewer_access_and_observability() -> None:
+        """[R10.S2] reviewers log in with the emailed password; logs visible via
+        wrangler tail. Live probe: the deployed auth surface answers a wrong password
+        with the generic 401 (no secret needed)."""
+>       ev = _evidence("deploy.json")
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/cli/test_platform.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'deploy.json'
+
+    def _evidence(name: str) -> dict:
+        path = EVIDENCE / name
+>       assert path.exists(), f"evidence missing: docs/evidence/{name}"
+E       AssertionError: evidence missing: docs/evidence/deploy.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/docs/evidence/deploy.json').exists
+
+tests/cli/test_platform.py:26: AssertionError
+=============================== warnings summary ===============================
+backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/taxdome-help-qa/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/cli/test_platform.py::test_r2_s2_nightly_ci_refresh - AssertionE...
+FAILED tests/cli/test_platform.py::test_r5_s5_warm_latency_budget - Assertion...
+FAILED tests/cli/test_platform.py::test_r6_s2_cold_start_and_keep_warm - Asse...
+FAILED tests/cli/test_platform.py::test_r10_s1_idempotent_deploy - AssertionE...
+FAILED tests/cli/test_platform.py::test_r10_s2_reviewer_access_and_observability
+5 failed, 4 passed, 1 warning in 0.07s
+EXIT=1
+
+gates@63eff9ec66a59f90925e3f2e769ebd5c708e47e9: bash scripts/gates.sh
+== gate: ruff ==
+All checks passed!
+== gate: mypy ==
+Success: no issues found in 37 source files
+== gate: pytest ==
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/taxdome-help-qa/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 107 items
+
+tests/test_auth.py ........                                              [  7%]
+tests/test_breaker.py ........                                           [ 14%]
+tests/test_feedback_scope.py ....                                        [ 18%]
+tests/test_guardian.py ......................................            [ 54%]
+tests/test_guardrails.py ......................                          [ 74%]
+tests/test_limits.py ...                                                 [ 77%]
+tests/test_pipeline.py ....                                              [ 81%]
+tests/test_retention.py ..                                               [ 83%]
+tests/test_retrieval.py ...                                              [ 85%]
+tests/test_sanitize.py ....                                              [ 89%]
+tests/test_schema_cost.py ..                                             [ 91%]
+tests/test_sessions.py ......                                            [ 97%]
+tests/test_smoke.py ...                                                  [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/taxdome-help-qa/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 107 passed, 1 warning in 1.18s ========================
+== gate: import-linter ==
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 23 files, 33 dependencies.
+-----------------------------------
+
+backend layers api -> rag -> retrieval/llm/store KEPT
+
+Contracts: 1 kept, 0 broken.
+== gate: eslint ==
+== gate: tsc ==
+== gate: vitest ==
+
+ RUN  v5.1.2 /workspace/taxdome-help-qa/web
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  22:22:02
+   Duration  523ms (environment 41%, import 37%, tests 14%, setup 6%, transform 2%)
+
+== gate: dependency-cruiser ==
+
+✔ no dependency violations found (17 modules, 22 dependencies cruised)
+
+== gate: openapi-drift ==
+openapi drift ok: snapshot and schema.ts match
+== gate: gitleaks ==
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+[90m10:22PM[0m [32mINF[0m [1mscanned ~26164735 bytes (26.16 MB) in 376ms[0m
+[90m10:22PM[0m [32mINF[0m [1mno leaks found[0m
+== gate: hadolint ==
+negative smoke ok: ruff (exit 1)
+negative smoke ok: mypy (exit 1)
+negative smoke ok: pytest (exit 1)
+negative smoke ok: import-linter (exit 1)
+negative smoke ok: eslint (exit 1)
+negative smoke ok: tsc (exit 2)
+negative smoke ok: vitest (exit 1)
+negative smoke ok: dependency-cruiser (exit 2)
+negative smoke ok: openapi-drift (exit 1)
+negative smoke ok: openapi-drift (exit 1)
+negative smoke ok: gitleaks (exit 1)
+negative smoke ok: hadolint (exit 1)
+gate suite ok: 11 gates + negative smokes in 10s (<60s)
+EXIT=0
+
+gates@63eff9ec66a59f90925e3f2e769ebd5c708e47e9: anti-slop .
+# report-only exit 0; findings are the pre-existing CP1-4 judged rows (god_function/empty_except with justification, phantom_import taxdome_qa from eval/, ports.py clone cluster); new scripts/cost_estimate.py deficit 0.0
+== anti-slop JS/TS: eslint-plugin-slop (recent-changes) ==
+
+/workspace/taxdome-help-qa/web/src/Login.tsx
+  4:1  error  Document this with a /** */ block so editors show it on hover  slop/prefer-jsdoc
+
+/workspace/taxdome-help-qa/web/src/client.ts
+  4:1  error  Document this with a /** */ block so editors show it on hover  slop/prefer-jsdoc
+
+/workspace/taxdome-help-qa/web/src/runtime.tsx
+  11:1  error  Document this with a /** */ block so editors show it on hover  slop/prefer-jsdoc
+
+/workspace/taxdome-help-qa/web/src/sse.ts
+  3:1  error  Document this with a /** */ block so editors show it on hover  slop/prefer-jsdoc
+
+/workspace/taxdome-help-qa/web/src/test-setup.ts
+  10:33  error  This assertion chain discards type evidence. Keep the original precise type, or parse untrusted input at its boundary before narrowing it  slop/no-chained-type-assertions
+
+✖ 5 problems (5 errors, 0 warnings)
+  4 errors and 0 warnings potentially fixable with the `--fix` option.
+
+== anti-slop Python: ai-slop-detector 3.23.0 ==
+{"file":"backend/src/taxdome_qa/llm/workers_ai.py","deficit_score":5.0,"issues":[{"rule":"god_function","line":109,"severity":"high","symbol":"WorkersAI.stream"}],"semantic":0}
+{"file":"backend/src/taxdome_qa/main.py","deficit_score":3.4896012303604147,"issues":[{"rule":"empty_except","line":75,"severity":"medium","symbol":"create_app"},{"rule":"lint_escape","line":75,"severity":"low","symbol":"create_app"}],"semantic":0}
+{"file":"backend/src/taxdome_qa/ports.py","deficit_score":32.928547383322154,"issues":[{"rule":"function_clone_cluster","line":1,"severity":"critical","symbol":"<module>"}],"semantic":0}
+{"file":"backend/src/taxdome_qa/rag/guardian.py","deficit_score":0.0,"issues":[],"semantic":0}
+{"file":"backend/src/taxdome_qa/rag/pipeline.py","deficit_score":23.33984878898935,"issues":[{"rule":"global_statement","line":66,"severity":"high","symbol":"_enc"},{"rule":"empty_except","line":189,"severity":"medium","symbol":"Pipeline._record_error"},{"rule":"empty_except","line":219,"severity":"medium","symbol":"Pipeline._record_event"},{"rule":"empty_except","line":229,"severity":"medium","symbol":"Pipeline._flush_breaker_spans"},{"rule":"god_function","line":272,"severity":"high","symbol":"Pipeline.run"},{"rule":"lint_escape","line":189,"severity":"low","symbol":"Pipeline._record_error"},{"rule":"lint_escape","line":219,"severity":"low","symbol":"Pipeline._record_event"},{"rule":"lint_escape","line":229,"severity":"low","symbol":"Pipeline._flush_breaker_spans"},{"rule":"lint_escape","line":264,"severity":"low","symbol":"Pipeline._persist_turn"},{"rule":"lint_escape","line":303,"severity":"low","symbol":"Pipeline.run"},{"rule":"lint_escape","line":351,"severity":"low","symbol":"Pipeline.run"},{"rule":"lint_escape","line":364,"severity":"low","symbol":"Pipeline.run"}],"semantic":0}
+{"file":"eval/judge.py","deficit_score":5.0,"issues":[{"rule":"phantom_import","line":16,"severity":"high","symbol":"<module>"}],"semantic":0}
+{"file":"eval/run.py","deficit_score":50.0,"issues":[{"rule":"god_function","line":190,"severity":"high","symbol":"LocalRunner.ask"},{"rule":"god_function","line":279,"severity":"high","symbol":"ServiceRunner.ask"},{"rule":"lint_escape","line":209,"severity":"low","symbol":"LocalRunner.ask"},{"rule":"undeclared_dependency","line":38,"severity":"medium","symbol":"<module>"},{"rule":"phantom_import","line":42,"severity":"high","symbol":"<module>"},{"rule":"phantom_import","line":43,"severity":"high","symbol":"<module>"},{"rule":"phantom_import","line":44,"severity":"high","symbol":"<module>"},{"rule":"phantom_import","line":45,"severity":"high","symbol":"<module>"},{"rule":"phantom_import","line":46,"severity":"high","symbol":"<module>"},{"rule":"phantom_import","line":47,"severity":"high","symbol":"<module>"},{"rule":"phantom_import","line":48,"severity":"high","symbol":"<module>"},{"rule":"phantom_import","line":49,"severity":"high","symbol":"<module>"},{"rule":"phantom_import","line":66,"severity":"high","symbol":"_enc"},{"rule":"exact_duplicate_pair","line":258,"severity":"high","symbol":"LocalRunner.judge"}],"semantic":0}
+{"file":"scripts/cost_estimate.py","deficit_score":0.0,"issues":[],"semantic":0}
+EXIT=0
+
+gates@63eff9ec66a59f90925e3f2e769ebd5c708e47e9: sh tests/run-locked.sh <CP1-4 locked subset: 13 py files + web/e2e/chat.e2e.ts>
+# regression check after the static-UI mount in main.py: 47 pytest + 3 e2e GREEN
+
+Running 3 tests using 1 worker
+
+  ✓  1 e2e/chat.e2e.ts:10:1 › [R8.S1] chat flow renders streamed answer, source links, thumbs-down (616ms)
+  ✓  2 e2e/chat.e2e.ts:23:1 › [R8.S2] multi-turn thread shows prior turns; new session resets (402ms)
+  ✓  3 e2e/chat.e2e.ts:37:1 › [R8.S3] login sends Bearer; a 401 returns to the login form (389ms)
+
+  3 passed (2.2s)
+EXIT=0
+
+local checks (preparation phase, no remote auth):
+- python scripts/cost_estimate.py -> {"total_monthly_usd": 17.63, "breakdown": {"workers_paid": 5.0, "container": 11.13, "workers_ai": 1.5, "d1": 0.0}, "volume": "1000 queries/day"} EXIT=0
+- bash scripts/check-docs.sh -> docs ok (proposal 1256 words) EXIT=0
+- docker build -f deploy/Dockerfile . -> EXIT=0 (index rebuilt in-build: chunk_count=2353 page_count=694 dim=1024)
+- docker run local boot -> /health 200 in 1s; wrong-password login 401; UI id=root served (local indicator, NOT CF-observed evidence)
+- npx wrangler d1 migrations apply taxdome-help-qa --local -> 0001_init.sql applied, 19 commands, EXIT=0 (no 0002: schema unchanged vs store INSERTs)
+- hadolint deploy/Dockerfile (docker v2.12.0) -> EXIT=0

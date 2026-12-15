@@ -1,0 +1,11 @@
+{
+  "checkpoint": 5,
+  "tasks": [13, 14],
+  "tier": "strong",
+  "classifier": "hard-rule",
+  "reason": "hard_rule: risk_high (task 13 deploy)",
+  "cycle": 0,
+  "pre_spawn_sha": "236ada784999a1f3f669d81b882c4e089ef92061",
+  "implementer": "qwen-token-plan-individual/qwen4-max",
+  "note": "Two-phase CP5: child prepares deploy artifacts + docs + local checks; USER deploys manually (child token Workers-AI-only, deploy impossible by design); Coordinator gathers CF-observed evidence against the user's public URL, then full gate GREEN + review."
+}
