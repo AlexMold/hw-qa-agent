@@ -1,10 +1,12 @@
-"""HTTP API layer (stub)."""
+"""HTTP API layer: auth, chat SSE pipeline, agent-scoped sessions."""
 
 from __future__ import annotations
 
+import uuid
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from taxdome_qa.api.auth import (
@@ -15,6 +17,8 @@ from taxdome_qa.api.auth import (
     require_agent,
     validate_auth_config,
 )
+from taxdome_qa.rag.pipeline import Pipeline, TurnContext, build_history
+from taxdome_qa.rag.sanitize import sanitize
 from taxdome_qa.store.d1 import D1Store
 
 router = APIRouter()
@@ -49,7 +53,9 @@ class Citation(BaseModel):
 
 class ChatRequest(BaseModel):
     session_id: str | None = None
-    question: str = Field(min_length=1, max_length=2000)
+    # Bounds enforced in the handler so the 422 body carries the distinct
+    # invalid_question code (R4.S3); extra fields (e.g. agent_id) are ignored (I1).
+    question: str
 
 
 class ChatResponse(BaseModel):
@@ -111,12 +117,53 @@ def login(body: LoginRequest, request: Request) -> LoginResponse:
 
 @router.post(
     "/api/chat",
-    response_model=ChatResponse,
-    responses={401: {"model": ErrorBody}, 501: {"model": ErrorResponse}},
-    dependencies=[Depends(require_agent)],
+    responses={
+        200: {
+            "description": "SSE stream: sources/token/abstention/error/done. "
+            "The done event carries the ChatResponse payload.",
+            "model": ChatResponse,
+            "content": {"text/event-stream": {}},
+        },
+        401: {"model": ErrorBody},
+        403: {"model": ErrorResponse},
+        404: {"model": ErrorResponse},
+        422: {"model": ErrorBody},
+    },
 )
-def chat(body: ChatRequest) -> ChatResponse:
-    raise HTTPException(status_code=501, detail="not implemented")
+def chat(
+    body: ChatRequest, request: Request, agent_id: str = Depends(require_agent)
+) -> Response:
+    """Caps -> distinct 422 codes; agent scope comes only from the verified JWT (I1)."""
+    question = body.question
+    if not question.strip() or len(question) > 2000:
+        return JSONResponse(status_code=422, content={"error": "invalid_question"})
+    store: D1Store = request.app.state.store
+    if body.session_id:
+        status = store.admit_turn(body.session_id, agent_id)
+        if status != "ok":
+            code = {"forbidden": 403, "not_found": 404}.get(status, 422)
+            return JSONResponse(status_code=code, content={"error": status})
+        sid = body.session_id
+    else:
+        sid = uuid.uuid4().hex
+        store.create_session(sid, agent_id)
+        store.admit_turn(sid, agent_id)
+    sess = store.get_session(sid)
+    if sess is None:  # pragma: no cover - just admitted above
+        raise HTTPException(status_code=404, detail="session_not_found")
+    turns = store.get_turns(sid)
+    sanitized = sanitize(question)
+    prev = str(turns[-1]["question_sanitized"]) if turns else ""
+    ctx = TurnContext(
+        session_id=sid,
+        agent_id=agent_id,
+        seq=int(sess["turn_count"]),
+        sanitized_question=sanitized,
+        retrieval_query=f"{sanitized} {prev}" if prev else sanitized,
+        history=build_history(turns),
+    )
+    pipeline: Pipeline = request.app.state.pipeline
+    return StreamingResponse(pipeline.run(ctx), media_type="text/event-stream")
 
 
 @router.get(

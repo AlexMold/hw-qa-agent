@@ -36,7 +36,9 @@ def test_openapi_declares_product_routes() -> None:
     assert "requestBody" in paths["/api/feedback"]["post"]
     assert "parameters" in paths["/api/sessions/{session_id}"]["get"]
     assert "200" in paths["/api/chat"]["post"]["responses"]
-    assert "501" in paths["/api/chat"]["post"]["responses"]
+    assert "422" in paths["/api/chat"]["post"]["responses"]
+    # feedback stays a stub until task 11
+    assert "501" in paths["/api/feedback"]["post"]["responses"]
 
 
 def test_product_routes_require_auth() -> None:

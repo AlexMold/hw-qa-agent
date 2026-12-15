@@ -60,6 +60,10 @@ class TraceStore(Protocol):
     def record_span(self, span: dict[str, Any]) -> None: ...
 
 
+class TurnStore(SessionStore, TraceStore, Protocol):
+    """The store seam one pipeline turn needs: sessions/turns + traces."""
+
+
 class FeedbackStore(Protocol):
     def add_feedback(self, feedback: dict[str, Any]) -> str: ...
 
