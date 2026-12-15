@@ -10,6 +10,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from taxdome_qa.api import router
 from taxdome_qa.api.auth import RateLimited, Unauthorized, validate_auth_config
@@ -86,6 +87,13 @@ def create_app() -> FastAPI:
     app.include_router(router)
     app.add_exception_handler(Unauthorized, _unauthorized_handler)
     app.add_exception_handler(RateLimited, _rate_limited_handler)
+    # Built UI (task 13): served by the container locally; in production the
+    # Worker serves the same files as Static Assets and only proxies /api + /health.
+    web_dist = Path(
+        os.environ.get("WEB_DIST") or Path(__file__).resolve().parents[3] / "web" / "dist"
+    )
+    if web_dist.is_dir():
+        app.mount("/", StaticFiles(directory=web_dist, html=True), name="ui")
     return app
 
 

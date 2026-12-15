@@ -1,0 +1,32 @@
+# Keep the image build context minimal AND keep local-only material out of the
+# image (.context is never committed and must never ship in a deploy artifact).
+.git
+.context
+.github
+.tools
+var
+data
+changes
+docs
+specs
+contracts
+eval
+scripts
+tests
+backend/tests
+backend/.venv
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+corpus/index
+corpus/index.staging
+corpus.live
+web/test-results
+web/e2e
+web/src
+.env
+.env.*
+*.egg-info
