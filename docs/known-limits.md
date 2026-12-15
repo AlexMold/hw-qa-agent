@@ -61,3 +61,57 @@ full document (earlier tasks' A7 notes live on their `tasks.md` lines until then
 - **Cold start**: slim image + index load at boot (best-effort preload; lazy
   load on first search if the index is absent). The ≤60 s number is a design
   budget until the CF-observed measurement at Checkpoint 13-14.
+
+## Task 2 — Index anomaly guard (≤10% silent article loss)
+
+- The swap guard refuses a rebuild only when non-empty articles drop **below
+  90%** of the previous manifest. A 9% silent loss passes the guard — named
+  limit, acceptable because the nightly live crawl is best-effort and a hard
+  100% rule would block legitimate article removals. Differential test:
+  `ingest/tests/test_swap.py` (guard refuses a degraded rebuild).
+
+## Task 13 — Deploy cuts (conscious)
+
+- **Single container instance** (one named Durable Object): the 2 rps / 20
+  in-flight limits are per-process, so one instance keeps them global. Cut:
+  no horizontal scale; a multi-instance deployment needs a shared limiter
+  (production gap below).
+- **standard-1 instance** (0.5 vCPU / 4 GiB): sized for the expected volume
+  with latency headroom, not for burst scale. Cost assumptions are named in
+  `scripts/cost_estimate.py` (awake hours, CPU/query, embed tokens, eval
+  cadence) and checkable against the usage dashboard.
+- **Secrets fixed at container start**: a rotated secret applies on the next
+  container start (redeploy or sleep→wake), not to a running instance.
+- **Deployed NFR evidence is post-deploy**: cold start, warm latency, nightly
+  run and idempotent deploy are CF-observed; the preparation phase locks only
+  the local-checkable subset (cost arithmetic, docs, config, local image boot).
+
+## Task 14 — Production gaps (what this MVP is NOT)
+
+This is a graded demo, not a production service. Gaps a production rollout
+must close, beyond the named limits above:
+
+- **Identity**: one shared password + self-declared agent name (attribution,
+  not authz). Production needs SSO, per-user accounts and RBAC; session
+  owner-scoping is a product privacy rule, not a tenant boundary.
+- **Scale & availability**: single instance, single region, no failover;
+  rate limits and the spend-cache are per-process. Production needs a shared
+  limiter (e.g. Durable Object counters), multi-instance routing and SLOs.
+- **Guard coverage**: PII redaction, injection detection, topic guard and URL
+  canonicalization are deterministic heuristics with labelled differential
+  tests — production should add model-based classifiers and a red-team loop.
+- **Data lifecycle**: 30-day retention is a demo policy; production needs
+  legal/contractual retention, backup/restore drills and a D1→warehouse
+  analytics path (no dashboard in v1).
+- **Ingestion**: nightly full rebuild, ≤10% silent-loss guard tolerance,
+  best-effort live crawl behind the bot challenge. Production needs an
+  official export/API or sitemap, change-data-capture and alerting on
+  staleness beyond 24 h.
+- **Eval**: our own 60-question gold set with an LLM judge; production needs
+  a larger continuously-labelled set, human review sampling and drift
+  monitoring. The spend cap is a budget guard, not a billing system.
+
+Conscious scope cuts (user decisions, not gaps): Support-only audience,
+English-only corpus, internal short answers (no client-facing prose), no
+analytics dashboard (log + CLI export), no UI polish, no autonomous
+multi-agent loops, no post-handoff billing ownership.
