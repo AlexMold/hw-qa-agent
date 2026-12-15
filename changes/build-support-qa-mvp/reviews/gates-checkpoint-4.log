@@ -1,0 +1,272 @@
+red@e61efe6533cf6b489befc83fbcfa6231df7f25e7: sh tests/run-locked.sh tests/cli/test_eval.py tests/backend/test_tracing.py tests/backend/test_feedback.py tests/backend/test_analytics.py web/e2e/chat.e2e.ts
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_______________________ test_r9_s1_gold_set_composition ________________________
+
+    def test_r9_s1_gold_set_composition() -> None:
+        """[R9.S1] 60 GoldQuestions (50 in-corpus + 10 out), each with reference
+        answer, expected citations, topic, in_corpus flag; a separate labelled
+        calibration split (disjoint from the 60) tunes the abstention threshold."""
+>       assert GOLD.exists(), "gold set eval/gold/questions.jsonl missing"
+E       AssertionError: gold set eval/gold/questions.jsonl missing
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/eval/gold/questions.jsonl').exists
+
+tests/cli/test_eval.py:27: AssertionError
+______________________ test_r9_s2_runner_metrics_and_gate ______________________
+
+    def test_r9_s2_runner_metrics_and_gate() -> None:
+        """[R9.S2] `python -m eval.run` entrypoint exists; a recorded run with the
+        fixed named judge reports the metrics and exits 0 iff the gates hold.
+    
+        Evidence contract (docs/evidence/eval-report.json):
+        {judge: "@cf/zai-org/glm-5.3", rubric_pinned: true, exit_code: 0,
+         acceptable_rate: >=0.85, citation_precision: >=0.90, citation_denominator: 50,
+         abstention_correct: >=9, abstention_total: 10, advisory_coverage: 1.0,
+         retrieval_p95_ms, ttft_p95_ms, total_p95_ms, cost_usd,
+         human_spot_check: {questions: 10, ...}}  # reported, outside the exit code
+        """
+        proc = subprocess.run(
+            [str(VENV_PY), "-m", "eval.run", "--help"],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
+>       assert proc.returncode == 0, (
+            f"eval runner entrypoint missing: exit {proc.returncode}: "
+            f"{(proc.stderr or proc.stdout)[-300:]}"
+        )
+E       AssertionError: eval runner entrypoint missing: exit 1: /workspace/taxdome-help-qa/backend/.venv/bin/python: Error while finding module specification for 'eval.run' (ModuleNotFoundError: No module named 'eval')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/workspace/taxdome-help-qa/backend/.venv/bin/python', '-m', 'eval.run', '--help...v/bin/python: Error while finding module specification for 'eval.run' (ModuleNotFoundError: No module named 'eval')\n").returncode
+
+tests/cli/test_eval.py:65: AssertionError
+_______________________ test_r9_s3_model_fallback_rerun ________________________
+
+    def test_r9_s3_model_fallback_rerun() -> None:
+        """[R9.S3] runner supports switching CHAT_MODEL to gpt-oss-120b via env and
+        re-running (named reopen condition).
+    
+        Evidence contract (docs/evidence/eval-fallback.json):
+        {chat_model: "@cf/openai/gpt-oss-120b", switched_via: "env", rerun: true,
+         acceptable_rate: float, exit_code: int}
+        """
+        path = EVIDENCE / "eval-fallback.json"
+>       assert path.exists(), "fallback rerun evidence missing"
+E       AssertionError: fallback rerun evidence missing
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/docs/evidence/eval-fallback.json').exists
+
+tests/cli/test_eval.py:94: AssertionError
+______________________ test_r7_s1_trace_and_spans_written ______________________
+
+client = <starlette.testclient.TestClient object at 0x1089e0920>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2ODk5MiwiZXhwIjoxNzk3NDU1MzkyLCJhZ2VudElkIjoiYW5uIn0.nLxU5nixZUlfufrxZ5zu5_79h7LoU2jsePn8vsRKmXI'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+db = PosixPath('/tmp/pytest-of-user/pytest-59/test_r7_s1_trace_and_spans_wri0/d1.db')
+capfd = <_pytest.capture.CaptureFixture object at 0x109098770>
+
+    def test_r7_s1_trace_and_spans_written(client, token, index_ready, db, capfd) -> None:
+        """[R7.S1] completed turn -> Trace(trace_id, session_id, agentId, outcome,
+        total_ms, cost, created_at) + Spans(sanitize/retrieve/gate/answer/guard/store,
+        each created_at) in D1, and a sanitized structured JSON line on stdout."""
+        capfd.readouterr()
+        question = "how do I reset a password?"
+        _, events = ask(client, token, question)
+        done = [d for e, d in events if e == "done"][0]
+        sid = done["session_id"]
+    
+        con = db_connect(db)
+        traces = con.execute("SELECT * FROM traces WHERE session_id = ?", (sid,)).fetchall()
+        assert traces, "Trace row must be written to D1"
+        tr = traces[0]
+        for field in ("trace_id", "session_id", "agent_id", "outcome", "total_ms", "cost", "created_at"):
+            assert tr[field] is not None, f"Trace field {field} missing"
+        assert tr["agent_id"] == "ann"
+        spans = con.execute("SELECT * FROM spans WHERE trace_id = ?", (tr["trace_id"],)).fetchall()
+        con.close()
+        names = {s["name"] for s in spans}
+>       assert REQUIRED_SPANS <= names, f"missing spans: {REQUIRED_SPANS - names}"
+E       AssertionError: missing spans: {'sanitize', 'store', 'retrieve', 'guard', 'answer', 'gate'}
+E       assert {'answer', 'g...ize', 'store'} <= set()
+E         
+E         Extra items in the left set:
+E         'sanitize'
+E         'store'
+E         'retrieve'
+E         'guard'
+E         'answer'
+E         'gate'
+
+tests/backend/test_tracing.py:36: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"trace_id": "9e7f197883e94b548347e82f27bdaace", "session_id": "061b9a40a6e84cd288d0f24747e42711", "agent_id": "ann", "outcome": "ok", "total_ms": 50, "cost": 0, "created_at": "2026-12-15T21:09:52.333102+00:00"}
+___________________ test_r7_s2_feedback_sanitized_and_linked ___________________
+
+client = <starlette.testclient.TestClient object at 0x10979ab10>
+token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXhkb21lLWhlbHAtcWEiLCJhdWQiOiJ0YXhkb21lLWhlbHAtcWEtc3VwcG9ydCIsImlhdCI6MTc5NzM2ODk5MiwiZXhwIjoxNzk3NDU1MzkyLCJhZ2VudElkIjoiYW5uIn0.nLxU5nixZUlfufrxZ5zu5_79h7LoU2jsePn8vsRKmXI'
+index_ready = {'chunk_count': 2353, 'page_count': 694, 'chunks': [{'chunk_id': 'article_100-adding-accounts:0', 'article_url': 'http...e4620cdea58a35de7d1b359f5a0faec1a830dc815c9068dd5c311573c86fd', 'title': 'Actions with recurring invoices', ...}, ...]}
+db = PosixPath('/tmp/pytest-of-user/pytest-59/test_r7_s2_feedback_sanitized_0/d1.db')
+capfd = <_pytest.capture.CaptureFixture object at 0x10979ba10>
+
+    def test_r7_s2_feedback_sanitized_and_linked(client, token, index_ready, db, capfd) -> None:
+        """[R7.S2] POST /api/feedback -> sanitized comment stored, linked to trace+session."""
+        _, events = ask(client, token, "how do I reset a password?")
+        sid = [d for e, d in events if e == "done"][0]["session_id"]
+        con = db_connect(db)
+        trace_id = con.execute("SELECT trace_id FROM traces WHERE session_id = ?", (sid,)).fetchone()[
+            "trace_id"
+        ]
+        con.close()
+    
+        capfd.readouterr()
+        res = client.post(
+            "/api/feedback",
+            json={"trace_id": trace_id, "thumbs_down": True, "comment": COMMENT},
+            headers=bearer(token),
+        )
+>       assert res.status_code in (200, 201), f"feedback missing behavior: {res.status_code} {res.text[:200]}"
+E       AssertionError: feedback missing behavior: 422 {"detail":[{"type":"missing","loc":["body","session_id"],"msg":"Field required","input":{"trace_id":"8ee66d6be2b14323b6406e0e890a1883","thumbs_down":true,"comment":"client John Smith (john.smith@examp
+E       assert 422 in (200, 201)
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests/backend/test_feedback.py:32: AssertionError
+_______________________ test_r7_s3_export_jsonl_and_csv ________________________
+
+db = PosixPath('/tmp/pytest-of-user/pytest-59/test_r7_s3_export_jsonl_and_cs0/d1.db')
+
+    def test_r7_s3_export_jsonl_and_csv(db) -> None:
+        """[R7.S3] query_events export as JSONL and CSV with the required columns."""
+        _seed_events(db)
+        env = dict(os.environ, D1_LOCAL_PATH=str(db))
+        for fmt in ("jsonl", "csv"):
+            proc = subprocess.run(
+                [str(VENV_PY), "-m", "eval.export_events", "--format", fmt],
+                cwd=REPO,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=45,
+            )
+>           assert proc.returncode == 0, (
+                f"export ({fmt}) missing behavior: exit {proc.returncode}: "
+                f"{(proc.stderr or proc.stdout)[-300:]}"
+            )
+E           AssertionError: export (jsonl) missing behavior: exit 1: /workspace/taxdome-help-qa/backend/.venv/bin/python: Error while finding module specification for 'eval.export_events' (ModuleNotFoundError: No module named 'eval')
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['/workspace/taxdome-help-qa/backend/.venv/bin/python', '-m', 'eval.export_events...on: Error while finding module specification for 'eval.export_events' (ModuleNotFoundError: No module named 'eval')\n").returncode
+
+tests/backend/test_analytics.py:46: AssertionError
+________________________ test_r7_s3_retention_evidence _________________________
+
+    def test_r7_s3_retention_evidence() -> None:
+        """[R7.S3] nightly retention deletes rows older than 30 days from all six tables.
+    
+        Evidence contract (docs/evidence/retention.json):
+        {cutoff_days: 30, before: {sessions,turns,traces,spans,feedback,query_events},
+         after: {...}, old_deleted: true, recent_kept: true}
+        """
+        path = EVIDENCE / "retention.json"
+>       assert path.exists(), "retention evidence missing (nightly cron run not recorded)"
+E       AssertionError: retention evidence missing (nightly cron run not recorded)
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/workspace/taxdome-help-qa/docs/evidence/retention.json').exists
+
+tests/backend/test_analytics.py:69: AssertionError
+=============================== warnings summary ===============================
+backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/taxdome-help-qa/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/cli/test_eval.py::test_r9_s1_gold_set_composition - AssertionErr...
+FAILED tests/cli/test_eval.py::test_r9_s2_runner_metrics_and_gate - Assertion...
+FAILED tests/cli/test_eval.py::test_r9_s3_model_fallback_rerun - AssertionErr...
+FAILED tests/backend/test_tracing.py::test_r7_s1_trace_and_spans_written - As...
+FAILED tests/backend/test_feedback.py::test_r7_s2_feedback_sanitized_and_linked
+FAILED tests/backend/test_analytics.py::test_r7_s3_export_jsonl_and_csv - Ass...
+FAILED tests/backend/test_analytics.py::test_r7_s3_retention_evidence - Asser...
+7 failed, 1 warning in 1.30s
+
+Running 3 tests using 1 worker
+
+  ✘  1 e2e/chat.e2e.ts:10:1 › [R8.S1] chat flow renders streamed answer, source links, thumbs-down (5.2s)
+  ✘  2 e2e/chat.e2e.ts:23:1 › [R8.S2] multi-turn thread shows prior turns; new session resets (5.1s)
+  ✘  3 e2e/chat.e2e.ts:37:1 › [R8.S3] login sends Bearer; a 401 returns to the login form (5.1s)
+
+
+  1) e2e/chat.e2e.ts:10:1 › [R8.S1] chat flow renders streamed answer, source links, thumbs-down ───
+
+    TimeoutError: locator.waitFor: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for getByTestId('login-form') to be visible
+
+
+       at fixtures.ts:27
+
+      25 | export async function login(page: Page, agent = "ann"): Promise<void> {
+      26 |   await page.goto("/");
+    > 27 |   await page.getByTestId("login-form").waitFor();
+         |                                        ^
+      28 |   await page.getByTestId("login-password").fill(PASSWORD);
+      29 |   await page.getByTestId("login-agent-name").fill(agent);
+      30 |   await page.getByTestId("login-submit").click();
+        at login (/workspace/taxdome-help-qa/web/e2e/fixtures.ts:27:40)
+        at /workspace/taxdome-help-qa/web/e2e/chat.e2e.ts:11:3
+
+    Error Context: ../var/playwright-results/chat.e2e.ts--R8-S1-chat-fl-251b0-er-source-links-thumbs-down/error-context.md
+
+  2) e2e/chat.e2e.ts:23:1 › [R8.S2] multi-turn thread shows prior turns; new session resets ────────
+
+    TimeoutError: locator.waitFor: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for getByTestId('login-form') to be visible
+
+
+       at fixtures.ts:27
+
+      25 | export async function login(page: Page, agent = "ann"): Promise<void> {
+      26 |   await page.goto("/");
+    > 27 |   await page.getByTestId("login-form").waitFor();
+         |                                        ^
+      28 |   await page.getByTestId("login-password").fill(PASSWORD);
+      29 |   await page.getByTestId("login-agent-name").fill(agent);
+      30 |   await page.getByTestId("login-submit").click();
+        at login (/workspace/taxdome-help-qa/web/e2e/fixtures.ts:27:40)
+        at /workspace/taxdome-help-qa/web/e2e/chat.e2e.ts:24:3
+
+    Error Context: ../var/playwright-results/chat.e2e.ts--R8-S2-multi-t-4b204-or-turns-new-session-resets/error-context.md
+
+  3) e2e/chat.e2e.ts:37:1 › [R8.S3] login sends Bearer; a 401 returns to the login form ────────────
+
+    TimeoutError: locator.waitFor: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for getByTestId('login-form') to be visible
+
+
+       at fixtures.ts:27
+
+      25 | export async function login(page: Page, agent = "ann"): Promise<void> {
+      26 |   await page.goto("/");
+    > 27 |   await page.getByTestId("login-form").waitFor();
+         |                                        ^
+      28 |   await page.getByTestId("login-password").fill(PASSWORD);
+      29 |   await page.getByTestId("login-agent-name").fill(agent);
+      30 |   await page.getByTestId("login-submit").click();
+        at login (/workspace/taxdome-help-qa/web/e2e/fixtures.ts:27:40)
+        at /workspace/taxdome-help-qa/web/e2e/chat.e2e.ts:38:3
+
+    Error Context: ../var/playwright-results/chat.e2e.ts--R8-S3-login-s-bf825-1-returns-to-the-login-form/error-context.md
+
+  3 failed
+    e2e/chat.e2e.ts:10:1 › [R8.S1] chat flow renders streamed answer, source links, thumbs-down ────
+    e2e/chat.e2e.ts:23:1 › [R8.S2] multi-turn thread shows prior turns; new session resets ─────────
+    e2e/chat.e2e.ts:37:1 › [R8.S3] login sends Bearer; a 401 returns to the login form ─────────────
+EXIT=1
