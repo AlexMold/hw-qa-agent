@@ -162,10 +162,11 @@ export interface components {
         FeedbackRequest: {
             /** Comment */
             comment?: string | null;
-            /** Rating */
-            rating?: number | null;
-            /** Session Id */
-            session_id: string;
+            /**
+             * Thumbs Down
+             * @default false
+             */
+            thumbs_down: boolean;
             /** Trace Id */
             trace_id: string;
         };
@@ -331,7 +332,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description SSE stream: sources/token/abstention/error/done. The done event carries the ChatResponse payload. */
+            /** @description SSE stream: sources/token/abstention/error/done. The done event carries the ChatResponse payload; the error event carries {code} (proposal Data design). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -413,7 +414,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -430,6 +431,24 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -437,15 +456,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
