@@ -4,8 +4,17 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
+
+from taxdome_qa.api.auth import (
+    Unauthorized,
+    check_login_rate,
+    issue_token,
+    password_ok,
+    require_agent,
+    validate_auth_config,
+)
 
 router = APIRouter()
 
@@ -14,13 +23,17 @@ class ErrorResponse(BaseModel):
     detail: str
 
 
+class ErrorBody(BaseModel):
+    error: str
+
+
 class HealthResponse(BaseModel):
     status: str
 
 
 class LoginRequest(BaseModel):
-    password: str
-    agent_name: str = Field(min_length=1, max_length=100)
+    password: str | None = None
+    agent_name: str | None = Field(default=None, max_length=100)
 
 
 class LoginResponse(BaseModel):
@@ -84,16 +97,22 @@ def health() -> HealthResponse:
 @router.post(
     "/api/auth/login",
     response_model=LoginResponse,
-    responses={501: {"model": ErrorResponse}},
+    responses={401: {"model": ErrorBody}, 429: {"model": ErrorBody}},
 )
-def login(body: LoginRequest) -> LoginResponse:
-    raise HTTPException(status_code=501, detail="not implemented")
+def login(body: LoginRequest, request: Request) -> LoginResponse:
+    ip = request.client.host if request.client else "unknown"
+    check_login_rate(request.app.state, ip)
+    if not password_ok(body.password) or not body.agent_name:
+        raise Unauthorized()
+    token, expires_at = issue_token(body.agent_name, validate_auth_config())
+    return LoginResponse(token=token, expires_at=expires_at)
 
 
 @router.post(
     "/api/chat",
     response_model=ChatResponse,
-    responses={501: {"model": ErrorResponse}},
+    responses={401: {"model": ErrorBody}, 501: {"model": ErrorResponse}},
+    dependencies=[Depends(require_agent)],
 )
 def chat(body: ChatRequest) -> ChatResponse:
     raise HTTPException(status_code=501, detail="not implemented")
@@ -102,7 +121,8 @@ def chat(body: ChatRequest) -> ChatResponse:
 @router.get(
     "/api/sessions/{session_id}",
     response_model=SessionResponse,
-    responses={501: {"model": ErrorResponse}},
+    responses={401: {"model": ErrorBody}, 501: {"model": ErrorResponse}},
+    dependencies=[Depends(require_agent)],
 )
 def get_session(session_id: str) -> SessionResponse:
     raise HTTPException(status_code=501, detail="not implemented")
@@ -111,7 +131,8 @@ def get_session(session_id: str) -> SessionResponse:
 @router.post(
     "/api/feedback",
     response_model=FeedbackResponse,
-    responses={501: {"model": ErrorResponse}},
+    responses={401: {"model": ErrorBody}, 501: {"model": ErrorResponse}},
+    dependencies=[Depends(require_agent)],
 )
 def feedback(body: FeedbackRequest) -> FeedbackResponse:
     raise HTTPException(status_code=501, detail="not implemented")

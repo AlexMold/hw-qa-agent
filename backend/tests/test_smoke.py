@@ -39,9 +39,15 @@ def test_openapi_declares_product_routes() -> None:
     assert "501" in paths["/api/chat"]["post"]["responses"]
 
 
-def test_product_routes_return_501() -> None:
+def test_product_routes_require_auth() -> None:
     client = TestClient(app)
-    for method, path, payload in PRODUCT_ROUTES:
+    # Unauthenticated product routes -> generic 401 (auth middleware), not 501/422.
+    for method, path, payload in PRODUCT_ROUTES[1:]:
         kwargs = {"json": payload} if payload is not None else {}
         res = getattr(client, method)(path, **kwargs)
-        assert res.status_code == 501, (path, res.status_code)
+        assert res.status_code == 401, (path, res.status_code)
+        assert res.json() == {"error": "unauthorized"}
+    # Login is implemented: wrong password -> generic 401 (no longer a 501 stub).
+    res = client.post("/api/auth/login", json={"password": "x", "agent_name": "alex"})
+    assert res.status_code == 401
+    assert res.json() == {"error": "unauthorized"}

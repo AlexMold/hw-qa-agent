@@ -3,6 +3,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PY="$ROOT/backend/.venv/bin/python"
+export JWT_SECRET="${JWT_SECRET:-dev-backend-test-secret-0123456789abcdef}"
+export DEMO_PASSWORD="${DEMO_PASSWORD:-dev-test-password}"
 mkdir -p "$ROOT/var"
 TMP="$(mktemp -d "$ROOT/var/drift.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT

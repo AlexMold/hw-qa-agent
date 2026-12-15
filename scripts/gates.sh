@@ -4,6 +4,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PY_DIR="$ROOT/backend/.venv/bin"
 WEB_BIN="$ROOT/web/node_modules/.bin"
+# Dev-only secret so gates that import the app boot (R3.S3 fail-fast). Production uses env.
+export JWT_SECRET="${JWT_SECRET:-dev-backend-test-secret-0123456789abcdef}"
+export DEMO_PASSWORD="${DEMO_PASSWORD:-dev-test-password}"
 GITLEAKS="${GITLEAKS:-}"
 if [ -z "$GITLEAKS" ]; then
   if command -v gitleaks >/dev/null 2>&1; then
