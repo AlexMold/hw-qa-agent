@@ -1,0 +1,13 @@
+{
+  "checkpoint": 4,
+  "tasks": [10, 11, 12],
+  "tier": "strong",
+  "classifier": "openrouter/cloudflare/clef-flash",
+  "reason": "classifier P(judgment)=0.833 >= 0.3",
+  "probabilities": {"trivial": 0.0445, "routine": 0.1228, "judgment": 0.8327},
+  "cost_usd": 0.0000127908,
+  "latency_ms": 3135,
+  "cycle": 0,
+  "pre_spawn_sha": "e61efe6533cf6b489befc83fbcfa6231df7f25e7",
+  "implementer": "qwen-token-plan-individual/qwen4-max"
+}
