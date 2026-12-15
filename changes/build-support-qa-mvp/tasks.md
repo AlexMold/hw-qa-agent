@@ -75,7 +75,7 @@ Acceptance: R11.S1, R11.S2, R11.S3 pass · Verify: `bash scripts/check-docs.sh` 
 - Docs-trivial: the Coordinator may edit inline (inline-gate); gates + full reviewer still run.
 
 ### Checkpoint after tasks 1-3
-- [ ] gates green · corpus rebuilds from snapshot (chunk count matches committed manifest) · auth login/401/fail-fast/login-rate-limit work · local anomaly guard refuses degraded swap · locked tests GREEN: R1.S1–S3, R2.S1, R3.S1–S3 · reviewed by the Coordinator's fresh adversarial reviewer, then auto-advance
+- [x] gates green · corpus rebuilds from snapshot (chunk count matches committed manifest) · auth login/401/fail-fast/login-rate-limit work · local anomaly guard refuses degraded swap · locked tests GREEN: R1.S1–S3, R2.S1, R3.S1–S3 · reviewed by the Coordinator's fresh adversarial reviewer, then auto-advance
 
 ### Checkpoint after tasks 4-6
 - [ ] gates green · sanitizer ships before consumers · first end-to-end answer (walking skeleton): agent-scoped session → sanitized retrieve → cosine-threshold abstain/answer ≤600 tokens → SSE; primary pre-token failure → fallback once → error; store failure → best-effort · locked tests GREEN: R5.S4, R4.S1–S3, R5.S1, R5.S2, R5.S6 · reviewed by the Coordinator's fresh adversarial reviewer, then auto-advance
