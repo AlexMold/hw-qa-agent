@@ -10,6 +10,7 @@ paths = [
   '''(^|/)node_modules/''',
   '''(^|/)\.tools/''',
   '''(^|/)var/''',
+  '''(^|/)\.wrangler/''',
   '''(^|/)\.git/''',
   '''(^|/)dist/''',
   '''^changes/.*/reviews/gates-checkpoint-1\.log$''',

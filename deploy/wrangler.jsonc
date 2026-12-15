@@ -1,9 +1,49 @@
-// Cloudflare deployment skeleton (D013: Containers + D1).
-// Deployment wiring lands in build-support-qa-mvp; fill database_id at deploy time.
+// Production deployment (task 13, D013): Cloudflare Container (FastAPI + baked
+// index) behind a Worker, Workers Static Assets for the built UI, D1 for durable
+// state. One-time setup (database_id, secrets) is in docs/runbook.md; after that
+// `wrangler deploy` is idempotent (R10.S1) and runs on every push to master.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "taxdome-help-qa",
+  "main": "worker.ts",
   "compatibility_date": "2026-12-15",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "containers": [
+    {
+      "class_name": "QaContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": {
+          "dockerfile": "./Dockerfile",
+          "build_context": ".."
+        }
+      },
+      "observability": {
+        "enabled": true
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "QA_CONTAINER",
+        "class_name": "QaContainer"
+      }
+    ]
+  },
+  "exports": {
+    "QaContainer": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -12,13 +52,17 @@
     }
   ],
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "CF_ACCOUNT_ID": "24c0c5d2ecde8cde81184fb7c97bc42a",
+    "D1_DATABASE_ID": "REPLACE_WITH_D1_DATABASE_ID",
+    "CHAT_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "CHAT_FALLBACK_MODEL": "@cf/zai-org/glm-4.7-flash"
   },
-  // Keep-warm + pre-warm (task 9, R6.S2): Mon-Fri 08:00-20:00 UTC every 5 min,
-  // 07:55 UTC pre-warm before the business window. The scheduled handler that
-  // pings /health lands with the deploy wiring (task 13); outside hours the
-  // container scales to zero.
+  // Keep-warm + pre-warm (R6.S2): Mon-Fri 08:00-20:00 UTC every 5 min, 07:55
+  // pre-warm before the business window; outside hours the container scales to
+  // zero. 03:15 UTC nightly retention DELETE (R7.S3), after the 03:00 index
+  // refresh redeploy. The scheduled handler dispatches on the cron string.
   "triggers": {
-    "crons": ["55 7 * * 1-5", "*/5 8-19 * * 1-5", "0 20 * * 1-5"]
+    "crons": ["55 7 * * 1-5", "*/5 8-19 * * 1-5", "0 20 * * 1-5", "15 3 * * *"]
   }
 }
