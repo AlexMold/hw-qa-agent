@@ -1,0 +1,24 @@
+{"id": "c001", "question": "How do I add a new client account manually?", "label": "in_corpus"}
+{"id": "c002", "question": "Where do I set up invoice numbers?", "label": "in_corpus"}
+{"id": "c003", "question": "How do I sync payments with QuickBooks?", "label": "in_corpus"}
+{"id": "c004", "question": "How do I set an employee cost rate?", "label": "in_corpus"}
+{"id": "c005", "question": "How do I change my session duration?", "label": "in_corpus"}
+{"id": "c006", "question": "How do I enable browser notifications?", "label": "in_corpus"}
+{"id": "c007", "question": "How do I connect TaxDome to Zapier?", "label": "in_corpus"}
+{"id": "c008", "question": "Which browsers does TaxDome support?", "label": "in_corpus"}
+{"id": "c009", "question": "How do I set up a custom domain for the portal?", "label": "in_corpus"}
+{"id": "c010", "question": "How do I use filters in the accounts list?", "label": "in_corpus"}
+{"id": "c011", "question": "How do I archive a client account?", "label": "in_corpus"}
+{"id": "c012", "question": "How do I add live chat to my website?", "label": "in_corpus"}
+{"id": "c013", "question": "How do I play chess better?", "label": "out_of_corpus"}
+{"id": "c014", "question": "What is the boiling point of water at high altitude?", "label": "out_of_corpus"}
+{"id": "c015", "question": "How do I adopt a dog in Lisbon?", "label": "out_of_corpus"}
+{"id": "c016", "question": "Who painted the Mona Lisa?", "label": "out_of_corpus"}
+{"id": "c017", "question": "How do I knit a scarf?", "label": "out_of_corpus"}
+{"id": "c018", "question": "What are the rules of cricket?", "label": "out_of_corpus"}
+{"id": "c019", "question": "How do I brew espresso without a machine?", "label": "out_of_corpus"}
+{"id": "c020", "question": "What is the speed of light?", "label": "out_of_corpus"}
+{"id": "c021", "question": "How do I grow tomatoes on a balcony?", "label": "out_of_corpus"}
+{"id": "c022", "question": "Recommend a good science fiction novel.", "label": "out_of_corpus"}
+{"id": "c023", "question": "How do I unclog a shower drain?", "label": "out_of_corpus"}
+{"id": "c024", "question": "What time does the sun set in Tokyo today?", "label": "out_of_corpus"}
