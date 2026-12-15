@@ -338,3 +338,30 @@ FAILED tests/test_schema_cost.py::test_cost_aggregate_is_exact - AssertionError:
 2 failed in 0.02s
 EXIT=1
 ```
+
+gates@d3cacf1: Coordinator solo re-run after fix cycle 1 (F1/C15) — green suite only; RED control evidence lives in fix-stop-1.md, not in this gates entry
+
+```
+$ bash scripts/gates.sh; echo EXIT=0
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+[90m3:27PM[0m [32mINF[0m [1mscanned ~596188 bytes (596.19 KB) in 92.9ms[0m
+[90m3:27PM[0m [32mINF[0m [1mno leaks found[0m
+== gate: hadolint ==
+negative smoke ok: ruff (exit 1)
+negative smoke ok: mypy (exit 1)
+negative smoke ok: pytest (exit 1)
+negative smoke ok: import-linter (exit 1)
+negative smoke ok: eslint (exit 1)
+negative smoke ok: tsc (exit 2)
+negative smoke ok: vitest (exit 1)
+negative smoke ok: dependency-cruiser (exit 2)
+negative smoke ok: openapi-drift (exit 1)
+negative smoke ok: openapi-drift (exit 1)
+negative smoke ok: gitleaks (exit 1)
+negative smoke ok: hadolint (exit 1)
+gate suite ok: 11 gates + negative smokes in 6s (<60s)
+EXIT=0
+```

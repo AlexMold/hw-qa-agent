@@ -1,0 +1,12 @@
+{
+  "tier": "default",
+  "reason": "classifier P(judgment)=0.050 < 0.3",
+  "probabilities": {
+    "trivial": 0.1406,
+    "routine": 0.8092,
+    "judgment": 0.0501
+  },
+  "classifier": "openrouter/cloudflare/clef-flash",
+  "cost_usd": 0.000009386,
+  "latency_ms": 691
+}
