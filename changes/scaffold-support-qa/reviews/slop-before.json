@@ -1,0 +1,30 @@
+{
+ "schema": "ai-slop-proof-snapshot/1",
+ "truncated": 0,
+ "items": [],
+ "inventory": {},
+ "excluded": [],
+ "measurement": {
+  "fingerprint": "12bc0530ce9958f003bde74389068f6d7b869bec8f82ec8707f87cc1cc08f017",
+  "version": "3.23.0",
+  "engine": "analysis-cache-v60",
+  "channels": {
+   "pattern": "NO_MEASUREMENT",
+   "hollow": "NOT_APPLICABLE",
+   "claims": "NOT_APPLICABLE"
+  }
+ },
+ "environment": {
+  "parsers": {
+   "tree_sitter_javascript": false,
+   "tree_sitter_typescript": false,
+   "tree_sitter_go": false,
+   "tree_sitter_rust": false
+  },
+  "target_environment": null,
+  "target_python": null
+ },
+ "tests": {},
+ "suppressions": {},
+ "self_digest": "2561e3a9dfddb2cf81f1e97cfde220cb401f8f38614d4c4ae57a806c85be9e68"
+}
