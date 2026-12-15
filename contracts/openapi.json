@@ -4,8 +4,6 @@
       "ChatRequest": {
         "properties": {
           "question": {
-            "maxLength": 2000,
-            "minLength": 1,
             "title": "Question",
             "type": "string"
           },
@@ -436,6 +434,7 @@
     },
     "/api/chat": {
       "post": {
+        "description": "Caps -> distinct 422 codes; agent scope comes only from the verified JWT (I1).",
         "operationId": "chat_api_chat_post",
         "parameters": [
           {
@@ -472,9 +471,10 @@
                 "schema": {
                   "$ref": "#/components/schemas/ChatResponse"
                 }
-              }
+              },
+              "text/event-stream": {}
             },
-            "description": "Successful Response"
+            "description": "SSE stream: sources/token/abstention/error/done. The done event carries the ChatResponse payload."
           },
           "401": {
             "content": {
@@ -486,17 +486,7 @@
             },
             "description": "Unauthorized"
           },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          },
-          "501": {
+          "403": {
             "content": {
               "application/json": {
                 "schema": {
@@ -504,7 +494,27 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
           }
         },
         "summary": "Chat"
@@ -588,6 +598,7 @@
     },
     "/api/sessions/{session_id}": {
       "get": {
+        "description": "Agent-scoped reload (R4.S1, invariant I5): cross-agent read -> 403.",
         "operationId": "get_session_api_sessions__session_id__get",
         "parameters": [
           {
@@ -637,6 +648,26 @@
             },
             "description": "Unauthorized"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -646,16 +677,6 @@
               }
             },
             "description": "Validation Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           }
         },
         "summary": "Get Session"

@@ -13,4 +13,5 @@ paths = [
   '''(^|/)\.git/''',
   '''(^|/)dist/''',
   '''^changes/.*/reviews/gates-checkpoint-1\.log$''',
+  '''^changes/.*/reviews/gates-checkpoint-2\.log$''',
 ]
