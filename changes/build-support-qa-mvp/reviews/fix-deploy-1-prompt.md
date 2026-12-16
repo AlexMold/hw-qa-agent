@@ -1,0 +1,20 @@
+Repo: /workspace/taxdome-help-qa (branch master). You are a fresh Fix-Implementer (strong) fixing a DEPLOY-BLOCKER code bug in task 13 (Checkpoint 5). The Coordinator's manual `wrangler deploy` (OAuth) built + pushed the container image successfully, but the Worker upload FAILED validation:
+
+  Uncaught SyntaxError: The requested module 'cloudflare:workers' does not provide an export named 'scheduler'
+    at file:///bundle/worker.js:5:24  [code 10021]
+
+ROOT CAUSE: deploy/worker.ts line 12 `import { DurableObject, scheduler } from "cloudflare:workers";` — `scheduler` is NOT an export of the `cloudflare:workers` module (it exports DurableObject, WorkerEntrypoint, RpcTarget, etc.). It is used at line ~103 `await scheduler.wait(200);` (a delay inside the container lifecycle).
+
+FIX:
+1. Remove `scheduler` from the import → `import { DurableObject } from "cloudflare:workers";`.
+2. Replace `await scheduler.wait(200)` with a real delay: `await new Promise((resolve) => setTimeout(resolve, 200));` (or the correct current API if research shows otherwise).
+3. THOROUGHLY review deploy/worker.ts AND deploy/retention-cron.ts against the CURRENT Cloudflare Workers + Durable Object Containers API (research it: use context7 library "cloudflare workers" / "@cloudflare/workers-types" or the official docs). Verify: the QaContainer DO Container lifecycle (start/stop/fetch, the container API method names + signatures), the `export default { fetch, scheduled }` handler shape, the ScheduledEvent type, the Static Assets binding fetch, the D1 binding usage, the cron scheduled handler dispatch to retention. Fix ANY other API misuse that would fail Worker validation or runtime. Do NOT guess — confirm against the current API.
+4. Verify locally WITHOUT deploying (you CANNOT deploy — your env token is Workers-AI-only, no Containers scope, and the wrangler OAuth config is BLOCKED from you by policy; the Coordinator deploys with OAuth). Run `npx wrangler deploy --dry-run --outdir var/worker-dryrun --config deploy/wrangler.jsonc` (bundles + validates the Worker without uploading; this catches the module-export SyntaxError). Also run the TypeScript check on the worker (npx tsc --noEmit with the deploy tsconfig if present, or wrangler's bundled type check) + eslint if configured. The --dry-run MUST succeed (exit 0) — that is your GREEN evidence the validation bug is fixed. If --dry-run needs an API call it cannot make, fall back to `npx wrangler types` + tsc and report the limitation honestly.
+
+Read first: deploy/worker.ts, deploy/retention-cron.ts, deploy/wrangler.jsonc, docs/decision-log.md D013 (Cloudflare Containers + D1), tasks.md task 13. The container image builds fine (index rebuilt in-build 2353/694/1024); only the Worker entry validation fails.
+
+LOCK RULE: do NOT edit any lockedFiles path (tests/*, web/e2e/*, tests/harness.py, tests/conftest.py, tests/run-locked.sh, web/playwright.config.ts) nor test-lock.json. You may edit deploy/worker.ts, deploy/retention-cron.ts, and deploy config if needed. Do NOT touch the already-deployed D1/secrets (the Coordinator set them). Do NOT remote deploy, do NOT read the wrangler OAuth config, do NOT use wrangler whoami/OAuth. env CF_API_TOKEN is Workers-AI-only.
+
+Commit the fix with EXPLICIT paths (deploy/worker.ts, deploy/retention-cron.ts) — NEVER git add -A / changes/<id>/ / commit -am. `.context/` local-only: before commit `git status --porcelain | grep -F '.context'` must print nothing. No command >60s except the bounded --dry-run (timeout 180).
+Do NOT mark task checkboxes (Coordinator only). Do NOT push to GitHub (Coordinator pushes).
+Stop and report: write changes/build-support-qa-mvp/reviews/fix-stop-deploy-1.md (the root cause, the exact fix, the API review findings, the --dry-run/tsc GREEN evidence pasted, files changed, any remaining deploy risk), then `agents report`. Report ends `children closed: n/a`.
