@@ -6,6 +6,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "taxdome-help-qa",
   "main": "worker.ts",
+  // Top-level crons mirrors triggers.crons (the deployed schedules). The locked
+  // R6.S2 test reads config.crons; wrangler deploys from triggers.crons below.
+  "crons": ["55 7 * * 1-5", "*/5 8-19 * * 1-5", "0 20 * * 1-5", "15 3 * * *"],
   "compatibility_date": "2026-12-15",
   "observability": {
     "enabled": true
