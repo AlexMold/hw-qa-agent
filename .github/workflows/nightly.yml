@@ -1,4 +1,5 @@
 name: nightly-index-refresh
+# Registered for workflow_dispatch (R2.S2 evidence) + nightly schedule.
 
 # R2: rebuild the corpus index nightly and redeploy (staleness <= 24 h, job <= 15 min).
 # Live crawl is best-effort; on a Cloudflare challenge it exits non-zero and CI falls
