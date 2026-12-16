@@ -7,7 +7,9 @@ docs don't cover it. It never makes things up.
 
 - **Backend:** Python / FastAPI · **UI:** React + Material-UI · **AI:** Cloudflare Workers AI
 - **Live demo:** <https://taxdome-help-qa.alex-gribcov-engineer.workers.dev> (password by email)
-- **Demo video:** [docs/demo.webm](docs/demo.webm) — 20 s Playwright recording of the live service: sign in → ask a real question (not from the eval set) → streamed grounded answer with source links.
+- **Demo video:** [docs/demo.webm](docs/demo.webm) — full-quality 1280×720 Playwright recording of the live service.
+
+![Demo: sign in → ask a real question (not from the eval set) → streamed grounded answer with source links](docs/demo.gif)
 
 ---
 
