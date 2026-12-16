@@ -1,0 +1,14 @@
+Repo: /workspace/taxdome-help-qa (branch master). You are a fresh Fix-Implementer fixing a CI hang. The nightly.yml workflow_dispatch run was CANCELLED at the 15-min job timeout: the "Live rebuild (best-effort)" step `python -m ingest --source=live` hung ~15 min (GitHub Actions datacenter IP → Cloudflare challenge; the crawl has no overall bound and keeps trying pages). rebuild-index.yml mirrors the same unbounded step.
+
+FIX (both files): bound the live crawl step so it fails fast and falls back to the committed snapshot. Change the live rebuild step's run command in BOTH .github/workflows/nightly.yml AND .github/workflows/rebuild-index.yml from:
+  run: python -m ingest --source=live
+to:
+  run: timeout 180 python -m ingest --source=live
+(`timeout` is coreutils on ubuntu-latest; SIGTERM at 180 s → non-zero exit → continue-on-error → the existing "Alert + fallback to committed snapshot" step runs `python -m ingest --source=snapshot`). This keeps the whole job ≤15 min: setup ~1 min + live ≤3 min + snapshot ~10 s + deploy ~4 min. Add a one-line comment above the step: "# Bound the live crawl (CI datacenter IP hits the Cloudflare challenge); on timeout/failure fall back to snapshot." Do NOT change any other step, the cron, the timeout-minutes: 15, or the fallback logic.
+
+ALSO investigate (report only, do NOT necessarily change product code): does ingest/crawl.py abort early when the FIRST page is challenged, or does it try all ~694 pages (each page.goto timeout 45 s) before exiting? If it tries all pages despite a challenge, note it as the root cause + a recommended fail-fast improvement (abort on first challenge) in your report — but the workflow `timeout 180` bound is the fix that makes R2.S2 pass ≤15 min. Do NOT edit locked tests.
+
+VERIFY: both YAML files parse (backend/.venv/bin/python -c "import yaml; yaml.safe_load(open('.github/workflows/nightly.yml')); yaml.safe_load(open('.github/workflows/rebuild-index.yml')); print('YAML OK')"). Confirm the live step now has `timeout 180` in both. Do NOT run the workflow (Coordinator pushes + triggers).
+
+LOCK RULE: do NOT edit any lockedFiles path (tests/*, web/e2e/*, tests/harness.py, tests/conftest.py, tests/run-locked.sh, web/playwright.config.ts) nor test-lock.json. Edit ONLY the two workflow files. Commit with EXPLICIT paths — NEVER git add -A / changes/<id>/ / commit -am. `.context/` local-only: before commit `git status --porcelain | grep -F '.context'` must print nothing. No command >60s. Do NOT push (Coordinator pushes). Do NOT mark task checkboxes.
+Stop and report: write changes/build-support-qa-mvp/reviews/fix-stop-nightly-timeout.md (the fix in both files, the YAML-parse verification, the crawl.py root-cause finding + recommendation, files changed), then `agents report`. Report ends `children closed: n/a`.
