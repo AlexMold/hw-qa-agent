@@ -1,0 +1,37 @@
+{
+  "url": "https://taxdome-help-qa.alex-gribcov-engineer.workers.dev",
+  "clean_checkout": true,
+  "deploys": [
+    {
+      "exit_code": 0,
+      "version_id": "3798d2e1-9e0c-4292-a459-b8218cd757a8",
+      "note": "Coordinator idempotent deploy 1 (bash scripts/deploy.sh, clean checkout)"
+    },
+    {
+      "exit_code": 0,
+      "version_id": "9cf6cdfe-0a80-4a70-9237-8f3a7e0c1ed5",
+      "note": "Coordinator idempotent deploy 2 (bash scripts/deploy.sh, clean checkout)"
+    },
+    {
+      "exit_code": 0,
+      "version_id": "9edd54a7-276a-46bd-b03a-80ef0154d4c4",
+      "note": "Evidence-gatherer verification redeploy 2026-12-16T06:04:52Z (scripts/deploy.sh, exit 0)"
+    }
+  ],
+  "reviewer_access": "email",
+  "logs": "wrangler tail",
+  "tail_sample": "Successfully created tail, expires at 2026-12-16T11:54:04Z\nConnected to taxdome-help-qa, waiting for logs...\nGET https://taxdome-help-qa.alex-gribcov-engineer.workers.dev/health - Ok @ 12/16/2026, 5:54:15 AM\nGET https://taxdome-help-qa.alex-gribcov-engineer.workers.dev/health - Ok @ 12/16/2026, 5:54:15 AM\nPOST https://taxdome-help-qa.alex-gribcov-engineer.workers.dev/api/auth/login - Ok @ 12/16/2026, 5:54:15 AM\nPOST https://taxdome-help-qa.alex-gribcov-engineer.workers.dev/api/auth/login - Ok @ 12/16/2026, 5:54:15 AM\nPOST https://taxdome-help-qa.alex-gribcov-engineer.workers.dev/api/auth/login - Ok @ 12/16/2026, 5:54:15 AM\nPOST https://taxdome-help-qa.alex-gribcov-engineer.workers.dev/api/auth/login - Ok @ 12/16/2026, 5:54:15 AM\nStopping tail...",
+  "live_checks": {
+    "health": "HTTP 200 {\"status\":\"ok\"}",
+    "login_wrong_password": "HTTP 401 {\"error\":\"unauthorized\"}",
+    "login_correct_password": "HTTP 200 {token, expires_at}"
+  },
+  "d1": {
+    "database_name": "taxdome-help-qa",
+    "database_id": "bda8ea63-ce1a-43ee-8f03-a5a6c22e5816",
+    "location": "EEUR",
+    "migrations": "0001 applied --remote"
+  },
+  "reviewer_access_note": "D009: demo password delivered to reviewers by email (user action); never committed.",
+  "captured_at": "2026-12-16T05:54:15Z"
+}

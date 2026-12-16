@@ -523,3 +523,80 @@ local checks (preparation phase, no remote auth):
 - docker run local boot -> /health 200 in 1s; wrong-password login 401; UI id=root served (local indicator, NOT CF-observed evidence)
 - npx wrangler d1 migrations apply taxdome-help-qa --local -> 0001_init.sql applied, 19 commands, EXIT=0 (no 0002: schema unchanged vs store INSERTs)
 - hadolint deploy/Dockerfile (docker v2.12.0) -> EXIT=0
+
+gates@f3ee2735d50949953324c77564d831ae9bf1516d: post-deploy CF-observed evidence gathering (tasks 13-14) - live URL https://taxdome-help-qa.alex-gribcov-engineer.workers.dev
+# Coordinator deployed twice (exit 0, versions 3798d2e1 / 9cf6cdfe). Evidence-gatherer verified live + reproduced cold start + k6 load.
+
+## deploy verification + wrangler tail sample (R10.S1/S2)
+$ sh var/probe-health.sh        # /health + login surface
+health http=200 total=0.142625s {"status":"ok"}
+login-bad http=401 {"error":"unauthorized"}
+login-ok http=200 {token,...}
+EXIT=0
+$ sh var/tail-capture.sh        # wrangler tail (env token) + traffic
+Successfully created tail, expires at 2026-12-16T11:54:04Z
+Connected to taxdome-help-qa, waiting for logs...
+GET https://taxdome-help-qa.alex-gribcov-engineer.workers.dev/health - Ok @ 12/16/2026, 5:54:15 AM
+POST https://taxdome-help-qa.alex-gribcov-engineer.workers.dev/api/auth/login - Ok @ 12/16/2026, 5:54:15 AM
+EXIT=0
+$ sh var/cold-start.sh          # verification redeploy (scripts/deploy.sh) - 3rd idempotent deploy
+DEPLOY_EXIT=0  Current Version ID: 9edd54a7-276a-46bd-b03a-80ef0154d4c4
+# NOTE: this redeploy reused the warm container (first /health 0.127s) - image unchanged, instance persisted; NOT a cold start.
+
+## cold start (R6.S2) - genuine scale-to-zero after idle
+$ sh var/cold-measure.sh        # 11 min no traffic (10-min INACTIVITY_TIMEOUT_MS), then first /health
+2026-12-16T06:15:53Z http=200 total=5.179756s {"status":"ok"}   # GENUINE cold start
+second /health (warm) http=200 total=0.105834s
+EXIT=0
+$ sh var/cold-tail.sh           # 2nd cold start with wrangler tail running (source=wrangler tail)
+2026-12-16T06:26:41Z http=200 total=1.614209s   # cached-image cold start
+tail: GET .../health - Ok @ 12/16/2026, 6:26:41 AM
+EXIT=0
+$ backend/.venv/bin/python var/measure-ttft.py   # warm TTFT (3 runs)
+run2 ttft_from_request=917.7ms  run3 ttft_from_request=891.2ms  (run1=2439ms = first-chat embed warm-up after cold)
+EXIT=0
+# sleep_to_ready_seconds=5.18 (<=60), ttft_warm_seconds=0.92 (<=2), keep_warm_cron=true, business_hours Mon-Fri 08:00-20:00 UTC
+
+## warm latency (R5.S5) - k6 at expected volume + eval.run spans
+$ brew install k6 ; k6 v2.4.0
+$ backend/.venv/bin/python -m eval.run --base-url <URL> --limit 15 --concurrency 1 --out var/eval-live-report.json --details var/eval-live-details.jsonl
+retrieval_p95_ms=896.3 (client time-to-sources proxy, network-inflated)  ttft_p95_ms=443.3  total_p95_ms=5755.4
+EXIT=1  # quality gates use full-corpus denominator (50); --limit 15 subset -> acceptable 14/50=0.28 artifact; per-question matches local (14/15), NO regression
+$ sh var/k6-run.sh              # k6 run scripts/load.js (ramp 2rps, hold 60s, 25rps burst)
+K6_EXIT=99  http_req_duration p(95)=11292.97ms (>10000 threshold crossed)  expected_response p95=12300ms  checks rate=99.71%  http_reqs=330
+$ sh var/spans-bucket.sh        # D1 retrieve/answer spans bucketed by k6 stage (wrangler d1 execute --remote)
+[hold_2rps] retrieve n=113 med=222 p95=493 max=628 | answer med=6833 p95=9992 | server_total med=8163 p95=11794
+[ramp] retrieve p95=199 | [burst_25rps] retrieve p95=327 | single-stream retrieve p95=167 (n=18)
+EXIT=0
+# HONEST GAP: at sustained 2rps, retrieval p95=493ms (>300) and total p95=11293ms k6 (>10000). Single-stream warm ALL pass
+# (retrieve 167ms, ttft 443ms, total 5755ms). Bottleneck = LLM answer stage queuing on single standard-1 container under concurrency.
+# retrieval_p95 recorded = server-side D1 'retrieve' span p95 under 2rps (same measurement point as locked local searcher.last_ms=366ms).
+
+## R6.S2 config-shape fix (deploy bug blocking evidence)
+# Locked test reads config.get("crons") (top-level); wrangler.jsonc had triggers.crons only. Added top-level "crons" mirror.
+$ npx wrangler deploy --dry-run --outdir var/dryrun --config deploy/wrangler.jsonc
+DRYRUN_EXIT=0   # wrangler tolerates top-level crons (reads triggers.crons for deploy)
+$ npx wrangler deploy --config deploy/wrangler.jsonc
+DEPLOY_EXIT=0  schedules: 55 7 * * 1-5 / */5 8-19 * * 1-5 / 0 20 * * 1-5 / 15 3 * * *  Version ba30451e-50ef-47bd-b94b-0c300cdd1524
+
+## local gates (no deployed-service traffic)
+$ bash scripts/gates.sh
+GATES_EXIT=0  gate suite ok: 11 gates + negative smokes in 10s (<60s)
+# NOTE: first run GATES_EXIT=1 - gitleaks flagged DEMO_PASSWORD plaintext in untracked changes/.../build-cp5-evidence-prompt.md;
+# redacted the credential (D009 security fix, prompt intent preserved), re-run EXIT=0. Prompt file left untracked (not committed).
+$ anti-slop .
+ANTISLOP_EXIT=0
+
+gates@f3ee2735d50949953324c77564d831ae9bf1516d: sh tests/run-locked.sh tests/cli/test_platform.py   # full CP5 locked gate (post-deploy)
+test_r2_s2_nightly_ci_refresh        FAILED   # nightly-refresh.json missing - DEFERRED to Coordinator (push + workflow_dispatch)
+test_r5_s5_warm_latency_budget       FAILED   # assert 493 <= 300 - GENUINE NFR GAP at 2rps (retrieval 493>300, total 11293>10000)
+test_r6_s2_cold_start_and_keep_warm  PASSED
+test_r10_s1_idempotent_deploy        PASSED
+test_r10_s2_reviewer_access_and_observability PASSED
+test_r10_s3_cost_cap                 PASSED
+test_r11_s1_proposal_sections_and_length PASSED
+test_r11_s2_runbook_reproduces_deploy PASSED
+test_r11_s3_cut_matrix_and_prompts   PASSED
+2 failed, 7 passed, 1 warning in 0.37s
+EXIT=1
+# CP5 NOT fully GREEN: R2.S2 pending-Coordinator (expected), R5.S5 genuine NFR gap (recorded real values, NOT faked). 7/9 pass.

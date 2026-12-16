@@ -1,0 +1,62 @@
+{
+  "tool": "k6",
+  "retrieval_p95_ms": 493,
+  "ttft_p95_ms": 443.3,
+  "total_p95_ms": 11293.0,
+  "volume": "1000/day, bursts to 2 rps",
+  "measurement_note": "R5.S5 'at the expected volume (bursts to 2 rps)': total_p95 from the k6 load run (scripts/load.js: ramp to 2rps, hold 60s, 25rps over-limit burst). retrieval_p95 is the server-side D1 'retrieve' span p95 during the 2rps hold - the retrieve stage (embed+FTS+vector), the SAME measurement point as the locked local eval (LocalRunner.searcher.last_ms, 366ms). ttft_p95 is eval.run service-mode time-to-first-token (sources->first token), single-stream warm. GAP: at sustained 2rps the LLM answer stage queues on the single container (answer span med 6833ms), inflating total p95 to 11293.0ms (>10000) and retrieval p95 to 493ms (>300). Single-stream warm ALL budgets pass (retrieve p95 167ms, ttft 443.3ms, total 5755.4ms).",
+  "gaps": [
+    "total_p95_ms 11293.0 > 10000 at 2rps (k6 http_req_duration p95; expected-response p95 12302.8)",
+    "retrieval_p95_ms 493 > 300 at 2rps (server-side retrieve span p95, n=113)"
+  ],
+  "supplementary": {
+    "single_stream_warm": {
+      "retrieve_span_p95_ms": 167,
+      "retrieve_span_values_ms": [
+        114,
+        119,
+        129,
+        131,
+        135,
+        138,
+        145,
+        146,
+        148,
+        148,
+        149,
+        150,
+        154,
+        154,
+        155,
+        155,
+        157,
+        167
+      ],
+      "ttft_p95_ms": 443.3,
+      "total_p95_ms": 5755.4,
+      "retrieval_client_proxy_p95_ms": 896.3,
+      "note": "eval.run --base-url --limit 15 --concurrency 1; client time-to-sources proxy (retrieval_client_proxy) adds ~300-700ms network RTT from the measurement machine and is NOT the retrieve stage; the server-side retrieve span is the requirement-aligned point."
+    },
+    "at_volume_2rps_hold": {
+      "retrieve_span_p95_ms": 493,
+      "retrieve_span_n": 113,
+      "answer_span_median_ms": 6833,
+      "answer_span_p95_ms": 9992,
+      "server_total_p95_ms": 11794,
+      "server_total_n": 113
+    },
+    "k6": {
+      "exit_code": 99,
+      "http_req_duration_p95_ms": 11293.0,
+      "expected_response_p95_ms": 12302.8,
+      "http_reqs": 330,
+      "checks_rate": 0.9971014492753624,
+      "window_utc": [
+        "2026-12-16T06:00:14Z",
+        "2026-12-16T06:02:12Z"
+      ],
+      "note": "exit 99 = http_req_duration p95 threshold crossed; 429 burst responses carry Retry-After (checks 99.7%)."
+    }
+  },
+  "captured_at": "2026-12-16T06:02:12Z"
+}

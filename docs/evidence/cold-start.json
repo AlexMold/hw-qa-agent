@@ -1,0 +1,29 @@
+{
+  "sleep_to_ready_seconds": 5.18,
+  "source": "wrangler tail",
+  "keep_warm_cron": true,
+  "business_hours": "Mon-Fri 08:00-20:00 UTC",
+  "ttft_warm_seconds": 0.92,
+  "measurement_note": "Genuine scale-to-zero cold start: after 11 min of no traffic (10-min INACTIVITY_TIMEOUT_MS, outside business hours so keep-warm cron idle), the first /health returned 200 in 5.18s (curl total_time, 2026-12-16T06:15:53Z). Corroborated by a second wrangler-tail-observed cold start at 06:26:41Z: first /health 200 in 1.61s (cached image), tail captured the cold GET /health (var/tail-cold.log). Both <=60s. Coordinator's earlier first-cold-request observation: 9.2s. ttft_warm = steady-state warm time-to-first-token from request start (0.92s, max of warm runs); the one-time first chat right after a cold start was 2.44s (embed-model warm-up), not the warm steady state.",
+  "supplementary": {
+    "cold_start_measurements_seconds": [
+      5.18,
+      1.61
+    ],
+    "coordinator_first_cold_request_seconds": 9.2,
+    "warm_followup_health_seconds": 0.106,
+    "ttft_warm_runs_from_request_ms": [
+      917.7,
+      891.2
+    ],
+    "ttft_first_chat_after_cold_ms": 2439.1,
+    "keep_warm_crons": [
+      "55 7 * * 1-5",
+      "*/5 8-19 * * 1-5",
+      "0 20 * * 1-5"
+    ],
+    "tail_cold_sample": "GET https://taxdome-help-qa.alex-gribcov-engineer.workers.dev/health - Ok @ 12/16/2026, 6:26:41 AM",
+    "inactivity_timeout_ms": 600000
+  },
+  "captured_at": "2026-12-16T06:26:43Z"
+}
