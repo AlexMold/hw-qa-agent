@@ -1,0 +1,24 @@
+{
+  "clean_checkout": true,
+  "docker_build_exit": 0,
+  "health": 200,
+  "login": 200,
+  "chat_http": 200,
+  "chat_question": "How do I reset a client password?",
+  "answer_excerpt": "To initiate resetting a client's password by sending a link to their email, follow these steps:\n\n1. Go to the Info tab of the account’s profile.\n2. Click the three dots to the right of the client’s em",
+  "source_urls": [
+    "https://help.taxdome.com/article/222-how-to-reset-clients-password",
+    "https://help.taxdome.com/article/543-how-to-reset-a-team-members-password",
+    "https://help.taxdome.com/article/1692-troubleshooting-for-your-clients",
+    "https://help.taxdome.com/article/1682-login-troubleshooting"
+  ],
+  "sse_events": [
+    "sources",
+    "token",
+    "done"
+  ],
+  "abstained": false,
+  "verified_at": "2026-12-16T08:43:05+00:00",
+  "note": "Clean-checkout build: web/dist built from committed web/ sources via npm ci && npm run build (git-ignored, same step scripts/deploy.sh/CI run); index rebuilt in-build from committed corpus+cache (2353 chunks / 694 pages / 1024-d). Container run with D1_LOCAL_PATH=/app/var/local.db (image pre-initializes the schema from deploy/migrations/0001_init.sql); sessions stored in local SQLite. TEMP demo password used (not the reviewer one). Secrets redacted: JWT_SECRET, DEMO_PASSWORD, CF_API_TOKEN and the JWT are not recorded. AI (bge-m3 embed + chat) via the env Workers-AI token.",
+  "pass": true
+}

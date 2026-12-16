@@ -12,23 +12,42 @@ docs don't cover it. It never makes things up.
 
 ## Run locally
 
+> **No Cloudflare token? Just use the live demo.** The AI calls (the `bge-m3`
+> question embedding + the chat answer) run on **Cloudflare Workers AI**, so a
+> *local* run needs your **own** `CF_API_TOKEN` (a free Cloudflare account with
+> Workers AI enabled) + `CF_ACCOUNT_ID`. Without a token, the easiest way to try
+> it is the **live URL** in your browser:
+> <https://taxdome-help-qa.alex-gribcov-engineer.workers.dev> (demo password by
+> email). The deployed service runs the AI server-side, so you only need the
+> password. (`python -m eval.run --base-url <live-url>` also points the *chat* at
+> the deployed service, but its judge still calls Workers AI - so the full eval
+> needs a token too.)
+
 You need **Python 3.12, Node 24, Docker, git** (and [`uv`](https://docs.astral.sh/uv/) for the backend).
 
 ### Option A — one Docker container (UI + API together)
 
 ```bash
+# web/dist is git-ignored - build the UI from the committed sources first
+# (the same step scripts/deploy.sh and CI run before the image build).
+(cd web && npm ci && npm run build)
+
 docker build -f deploy/Dockerfile -t taxdome-help-qa:local .
 
 docker run -d -p 8000:8000 \
+  -e D1_LOCAL_PATH=/app/var/local.db \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   -e DEMO_PASSWORD="pick-a-password" \
   -e CF_API_TOKEN="<your-cloudflare-api-token>" \
-  -e CF_ACCOUNT_ID="24c0c5d2ecde8cde81184fb7c97bc42a" \
+  -e CF_ACCOUNT_ID="<your-cloudflare-account-id>" \
   taxdome-help-qa:local
 ```
 
 Open <http://localhost:8000>, enter the password + your name, and chat.
-The search index is **baked into the image**, so the build needs no network.
+The search index is **rebuilt offline into the image** from the committed corpus
++ embeddings cache (the index step needs no network; `npm ci` / `pip` do).
+`D1_LOCAL_PATH` points at a SQLite template the image pre-initializes from
+`deploy/migrations/0001_init.sql`, so sessions work out of the box.
 
 ### Option B — dev mode (hot reload)
 
@@ -36,7 +55,14 @@ The search index is **baked into the image**, so the build needs no network.
 cd backend && uv sync --extra dev          # backend deps -> backend/.venv
 cd ../web && npm ci                        # UI deps
 cd .. && python -m ingest --source=snapshot   # build the index from the committed corpus
+
+# local session store: a SQLite file created from the committed schema (var/ is git-ignored)
+mkdir -p var && sqlite3 var/local.db < deploy/migrations/0001_init.sql
+export D1_LOCAL_PATH="$PWD/var/local.db"   # absolute, so it also resolves when uvicorn runs from backend/
 ```
+
+No `sqlite3` CLI? Use the Python equivalent instead:
+`python -c "import sqlite3; sqlite3.connect('var/local.db').executescript(open('deploy/migrations/0001_init.sql').read())"`.
 
 Then run two terminals:
 
@@ -55,7 +81,13 @@ Set these in your environment (never commit them):
 | `JWT_SECRET` | random, ≥32 chars (signs login tokens) |
 | `DEMO_PASSWORD` | the login password you'll type in the UI |
 | `CF_API_TOKEN` | Cloudflare API token with **Workers AI** access (embeddings + chat) |
-| `CF_ACCOUNT_ID` | `24c0c5d2ecde8cde81184fb7c97bc42a` |
+| `CF_ACCOUNT_ID` | your Cloudflare account id (the live demo uses `24c0c5d2ecde8cde81184fb7c97bc42a`) |
+| `D1_LOCAL_PATH` | absolute path to the local SQLite file from the step above (e.g. `$PWD/var/local.db`) |
+
+> **Local vs production storage.** With `D1_LOCAL_PATH` set, sessions, turns and
+> traces live in that local SQLite file - ephemeral in the container (resets on
+> rebuild) and git-ignored in dev. Production does **not** set `D1_LOCAL_PATH`;
+> it uses **Cloudflare D1** (`D1_DATABASE_ID` in `deploy/wrangler.jsonc`).
 
 <details>
 <summary><b>How the search index is built (and the live crawl)</b></summary>

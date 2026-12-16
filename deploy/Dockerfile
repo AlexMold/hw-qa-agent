@@ -29,6 +29,13 @@ COPY web/dist ./web/dist
 ENV INDEX_DIR=/app/corpus/index \
     WEB_DIST=/app/web/dist
 
+# Local-run convenience: a pre-initialized SQLite template so
+# `docker run -e D1_LOCAL_PATH=/app/var/local.db` works out of the box.
+# Production does NOT set D1_LOCAL_PATH - it uses Cloudflare D1 REST
+# (D1_DATABASE_ID via deploy/wrangler.jsonc). No ENV D1_LOCAL_PATH here.
+COPY deploy/migrations ./deploy/migrations
+RUN python -c "import os, sqlite3; os.makedirs('/app/var', exist_ok=True); c = sqlite3.connect('/app/var/local.db'); c.executescript(open('deploy/migrations/0001_init.sql').read()); c.commit(); c.close()"
+
 RUN useradd --create-home --uid 10001 appuser \
     && chown -R appuser:appuser /app
 USER appuser
