@@ -24,6 +24,11 @@ export interface AssistantMeta {
   traceId?: string;
 }
 
+export interface SessionEntry {
+  id: string;
+  label: string;
+}
+
 const REFUSAL =
   "I can only answer from the TaxDome help documentation, and I could not find " +
   "a grounded answer for this question. Try rephrasing, or check help.taxdome.com.";
@@ -33,12 +38,16 @@ export interface ChatSession {
   meta: Record<string, AssistantMeta>;
   newSession: () => void;
   sendFeedback: (traceId: string, comment: string) => Promise<boolean>;
+  sessions: SessionEntry[];
+  sessionId: string | null;
+  selectSession: (id: string) => Promise<void>;
 }
 
 export function useChatSession(token: string, onUnauthorized: () => void): ChatSession {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [meta, setMeta] = useState<Record<string, AssistantMeta>>({});
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<SessionEntry[]>([]);
   const [isRunning, setIsRunning] = useState(false);
 
   const patchAssistant = useCallback((id: string, patch: (text: string) => string) => {
@@ -91,6 +100,11 @@ export function useChatSession(token: string, onUnauthorized: () => void): ChatS
               break;
             case "done":
               setSessionId(e.data.session_id);
+              setSessions((prev) =>
+                prev.some((s) => s.id === e.data.session_id)
+                  ? prev
+                  : [...prev, { id: e.data.session_id, label: text }],
+              );
               setMeta((prev) => ({
                 ...prev,
                 [asstId]: {
@@ -137,6 +151,37 @@ export function useChatSession(token: string, onUnauthorized: () => void): ChatS
     setSessionId(null);
   }, []);
 
+  // Reload a past session via the agent-scoped GET (R4.S1). Reloaded turns
+  // carry no sources/trace_id, so feedback controls stay hidden for them.
+  const selectSession = useCallback(
+    async (id: string) => {
+      if (isRunning || id === sessionId) return;
+      try {
+        const { data, response } = await client.GET("/api/sessions/{session_id}", {
+          params: { path: { session_id: id } },
+          headers: authHeaders(token),
+        });
+        if (response.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        if (!response.ok || !data) return;
+        const msgs: ChatMessage[] = [];
+        for (const t of data.turns ?? []) {
+          const createdAt = new Date(t.created_at);
+          msgs.push({ id: `${t.id}-q`, role: "user", content: t.question_sanitized, createdAt });
+          msgs.push({ id: `${t.id}-a`, role: "assistant", content: t.answer, createdAt });
+        }
+        setMessages(msgs);
+        setMeta({});
+        setSessionId(id);
+      } catch {
+        // Network failure: keep the current thread.
+      }
+    },
+    [isRunning, sessionId, token, onUnauthorized],
+  );
+
   const sendFeedback = useCallback(
     async (traceId: string, comment: string): Promise<boolean> => {
       try {
@@ -156,5 +201,5 @@ export function useChatSession(token: string, onUnauthorized: () => void): ChatS
     [token, onUnauthorized],
   );
 
-  return { runtime, meta, newSession, sendFeedback };
+  return { runtime, meta, newSession, sendFeedback, sessions, sessionId, selectSession };
 }

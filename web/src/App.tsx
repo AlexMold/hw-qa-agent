@@ -1,6 +1,10 @@
 import { useState } from "react";
+import CssBaseline from "@mui/material/CssBaseline";
+import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { Chat } from "./Chat";
 import { Login } from "./Login";
+
+const theme = createTheme();
 
 // Auth state (R8.S3): JWT in localStorage, sent as Bearer; any 401 returns
 // to the login form.
@@ -24,9 +28,14 @@ export function App() {
     setToken(null);
   };
 
-  return token ? (
-    <Chat token={token} agentName={agent} onUnauthorized={logout} />
-  ) : (
-    <Login onLogin={login} />
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      {token ? (
+        <Chat token={token} agentName={agent} onUnauthorized={logout} />
+      ) : (
+        <Login onLogin={login} />
+      )}
+    </ThemeProvider>
   );
 }
