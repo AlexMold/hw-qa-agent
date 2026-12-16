@@ -600,3 +600,55 @@ test_r11_s3_cut_matrix_and_prompts   PASSED
 2 failed, 7 passed, 1 warning in 0.37s
 EXIT=1
 # CP5 NOT fully GREEN: R2.S2 pending-Coordinator (expected), R5.S5 genuine NFR gap (recorded real values, NOT faked). 7/9 pass.
+
+## R5.S5 perf completion - standard-4 (account-max instance), post-deploy re-measure
+# Prior worker left standard-3 deployed (uncommitted). This worker tried standard-4
+# (the next AND largest size; Cloudflare account limit vCPU/instance=4, mem=12 GiB,
+# disk=20 GB - custom instances cannot exceed it). Real values recorded; R5.S5 stays RED.
+
+gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: bash scripts/deploy.sh   # standard-4 redeploy (env token only, policy)
+DEPLOY_EXIT=0  Current Version ID: 6ec7442b-d120-4e83-bcb1-c5d89e924e62  (2026-12-16T08:21:52Z)
+# instance-size-change logic destroyed standard-3 (exit 137) and started standard-4:
+$ sh var/perf-wake.sh   # wrangler tail + /health wake
+health http=200 total=5.483120s
+container_start: {"event":"container_start","instance":"standard-4"}
+$ sh var/instance-api.sh   # Containers REST API instance detail
+configuration {"vcpu":4,"memory":12288,"disk":20000}  state running  started_at 2026-12-16T08:22:10.683Z  # = standard-4 confirmed
+
+gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: k6 run -e BASE_URL=https://taxdome-help-qa.alex-gribcov-engineer.workers.dev -e TOKEN=<jwt> scripts/load.js   # via var/k6-run.sh, 3 warm chats first
+K6_EXIT=99  http_req_duration p(95)=10105.3ms (>10000 threshold crossed)  expected_response p95=11304.4ms
+http_reqs=340  checks rate=99.72%  http_req_failed=44.1% (mostly 25rps burst 429+Retry-After)  window 08:23:05Z->08:25:11Z
+$ sh var/perf-spans.sh   # server-side D1 spans bucketed across the k6 window
+[hold_2rps] retrieve n=121 med=196 p95=352 max=426 | answer med=6570 p95=9733 | server_total p95=10746
+# retrieval_p95 (locked point: server-side retrieve span p95 at 2rps) = 352 > 300  FAIL
+
+gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: python -m eval.run --base-url https://taxdome-help-qa.alex-gribcov-engineer.workers.dev --limit 20 --concurrency 1   # via var/perf-eval.sh, single-stream warm
+EVAL_EXIT=1  ttft_p95_ms=2813.1 (>2000)  total_p95_ms=7611.7  retrieval_client_proxy_p95=869.3
+# ttft outliers upstream: g018 first-token 23946.9ms, g001 2813.1ms; 18/20 turns <=868.8ms
+# (EVAL_EXIT=1 is the R9 quality gate on a PARTIAL --limit 20 run - acceptable_rate divides by the full 50 in-corpus; NOT a quality regression. Latency is the point here.)
+# server-side single-stream retrieve spans: 150-487ms, p95 467 (upstream bge-m3 embedding variance; >300 even single-stream)
+
+gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: sh var/ai-probe.sh   # decisive: gemma-4-26b streaming DIRECT, no container
+PROBE_EXIT=0  concurrency 1: total_p95 24326.9ms ttft_med 431.4 | concurrency 15: total_p95 38155.2ms ttft_med 703.7
+# upstream stretches under concurrency with NO container -> a bigger container cannot fix total_p95
+
+gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: python scripts/cost_estimate.py   # standard-4 (4 vCPU/12 GiB/20 GB)
+COST_EXIT=0  {"total_monthly_usd":40.89,"breakdown":{"workers_paid":5.0,"container":34.39,"workers_ai":1.5,"d1":0.0},"volume":"1000 queries/day"}  # <= $75 cap (R10.S3)
+
+gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: sh tests/run-locked.sh tests/cli/test_platform.py   # full CP5 locked gate (post standard-4 deploy)
+test_r2_s2_nightly_ci_refresh        PASSED
+test_r5_s5_warm_latency_budget       FAILED   # assert 352 <= 300 - GENUINE NFR GAP (retrieval 352>300, ttft 2813>2000, total 10105>10000) on the ACCOUNT-MAX instance
+test_r6_s2_cold_start_and_keep_warm  PASSED
+test_r10_s1_idempotent_deploy        PASSED
+test_r10_s2_reviewer_access_and_observability PASSED
+test_r10_s3_cost_cap                 PASSED   # $40.89 <= $75
+test_r11_s1_proposal_sections_and_length PASSED
+test_r11_s2_runbook_reproduces_deploy PASSED
+test_r11_s3_cut_matrix_and_prompts   PASSED
+1 failed, 8 passed, 1 warning in 0.32s
+EXIT=1
+# R5.S5 genuine NFR gap on standard-4 (max instance). Root cause upstream Workers AI (probe above), NOT container CPU.
+# Real values recorded in docs/evidence/latency-warm.json (NOT faked). 8/9 pass. Escalated to Coordinator/user.
+
+gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: bash scripts/gates.sh
+GATES_EXIT=0  gate suite ok: 11 gates + negative smokes in 13s (<60s)
