@@ -1,0 +1,13 @@
+{
+  "run_id": 49739212958,
+  "trigger": "workflow_dispatch",
+  "elapsed_minutes": 5.32,
+  "exit_code": 0,
+  "steps": ["rebuild", "wrangler deploy"],
+  "workflow": "nightly.yml",
+  "ref": "master",
+  "started_at": "2026-12-16T06:56:24Z",
+  "completed_at": "2026-12-16T07:01:43Z",
+  "conclusion": "success",
+  "note": "Live crawl hit the Cloudflare challenge from the GitHub Actions datacenter IP; bounded timeout 180 exited 124, continue-on-error fell back to the committed snapshot (python -m ingest --source=snapshot), then wrangler deploy. Job well under the 15-min budget."
+}
