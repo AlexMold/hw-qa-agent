@@ -1,0 +1,25 @@
+flowchart TD
+    subgraph SRC["Corpus source (D010/D011)"]
+        HC["help.taxdome.com<br/>(no sitemap/API, behind a Cloudflare bot check)"]
+        LIVE["--source=live<br/>Playwright in Docker<br/>article/main → markdown"]
+        SNAP["--source=snapshot<br/>corpus/*.md committed in git<br/>694 pages"]
+        HC --> LIVE
+        LIVE -- "bot challenge / low page yield<br/>→ exit 1, snapshot untouched" --> SNAP
+        LIVE -- ok --> SNAP
+    end
+
+    SNAP --> CHUNK["Chunk on h1–h3<br/>~1800 chars, 350 overlap<br/>sha256 per chunk → 2353 chunks"]
+    CHUNK --> CACHE{"Vector for this sha256<br/>already in corpus/embeddings.npy?"}
+    CACHE -- yes --> VEC["vectors.npy<br/>2353 × 1024 float32"]
+    CACHE -- no --> EMB["Workers AI<br/>@cf/baai/bge-m3<br/>batches of 64"] --> VEC
+    CHUNK --> FTS["fts5.db<br/>SQLite FTS5 (BM25)"]
+    CHUNK --> MAN["manifest.json<br/>page_count, chunk_count"]
+
+    VEC & FTS & MAN --> STAGE["corpus/index.staging"]
+    STAGE --> GUARD{"pages ≥ 90%<br/>of the previous index?"}
+    GUARD -- no --> KEEP["swap refused:<br/>previous index stays active"]
+    GUARD -- yes --> SWAP["blue/green swap<br/>→ corpus/index"]
+    SWAP --> IMG["Docker image<br/>(RUN python -m ingest --source=snapshot)"]
+    IMG --> DEPLOY["wrangler deploy<br/>Cloudflare Containers"]
+
+    CRON["GitHub Actions nightly<br/>03:00 UTC"] -.-> LIVE
