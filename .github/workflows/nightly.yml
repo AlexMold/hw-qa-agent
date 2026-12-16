@@ -35,13 +35,14 @@ jobs:
       - name: Install Chromium for the live crawl
         run: python -m playwright install --with-deps chromium
 
+      # Bound the live crawl (CI datacenter IP hits the Cloudflare challenge); on timeout/failure fall back to snapshot.
       - name: Live rebuild (best-effort)
         id: live
         continue-on-error: true
         env:
           WORKERS_AI_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-        run: python -m ingest --source=live
+        run: timeout 180 python -m ingest --source=live
 
       - name: Alert + fallback to committed snapshot on challenge
         if: steps.live.outcome == 'failure'
