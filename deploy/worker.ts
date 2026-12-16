@@ -9,7 +9,7 @@
 // stay global. Secrets reach the container as env at start(); they are fixed
 // for the instance lifetime, so a secret change takes effect on next start.
 
-import { DurableObject, scheduler } from "cloudflare:workers";
+import { DurableObject } from "cloudflare:workers";
 import retention from "./retention-cron";
 
 interface Env {
@@ -100,7 +100,7 @@ export class QaContainer extends DurableObject<Env> {
       } catch {
         // Port not listening yet - retry the readiness probe only.
       }
-      await scheduler.wait(200);
+      await new Promise((resolve) => setTimeout(resolve, 200));
     }
     throw new Error(`Container did not become ready on port ${PORT}`);
   }
