@@ -33,6 +33,9 @@ interface ScheduledEvent {
 }
 
 const PORT = 8000;
+// Instance size is chosen at start() (durable_object policy): a running
+// container keeps its startup size until it sleeps (10-min idle timeout).
+const INSTANCE = "standard-4"; // 4 vCPU / 12 GiB / 20 GB: largest predefined size (R5.S5 perf attempt)
 // Keep-warm cron pings every 5 min in business hours; 10 min idle timeout keeps
 // the instance warm between pings and scales to zero outside hours (R6.S2).
 const INACTIVITY_TIMEOUT_MS = 10 * 60 * 1000;
@@ -69,6 +72,15 @@ export class QaContainer extends DurableObject<Env> {
 
   private async startAndWaitForPort(): Promise<void> {
     const container = this.ctx.container!;
+    // Roll out instance-size changes: with the durable_object policy a running
+    // container keeps its startup size, so restart it when the desired size
+    // changes (otherwise a size bump never applies during keep-warm hours).
+    if (container.running) {
+      const started = await this.ctx.storage.get<string>("instance");
+      if (started !== INSTANCE) {
+        await container.destroy(`instance size change ${started} -> ${INSTANCE}`);
+      }
+    }
     if (!container.running) {
       const env: Record<string, string> = {
         JWT_SECRET: this.env.JWT_SECRET,
@@ -81,10 +93,12 @@ export class QaContainer extends DurableObject<Env> {
       if (this.env.CHAT_FALLBACK_MODEL) env.CHAT_FALLBACK_MODEL = this.env.CHAT_FALLBACK_MODEL;
       container.start({
         image: container.images.base,
-        instance: "standard-1", // 0.5 vCPU / 4 GiB / 8 GB: headroom for 20 SSE streams
+        instance: INSTANCE,
         enableInternet: true, // the app calls Workers AI + D1 REST over HTTPS
         env,
       });
+      console.log(JSON.stringify({ event: "container_start", instance: INSTANCE }));
+      await this.ctx.storage.put("instance", INSTANCE);
     }
     await container.setInactivityTimeout(INACTIVITY_TIMEOUT_MS);
 

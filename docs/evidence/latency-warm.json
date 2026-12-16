@@ -1,62 +1,64 @@
 {
   "tool": "k6",
-  "retrieval_p95_ms": 493,
-  "ttft_p95_ms": 443.3,
-  "total_p95_ms": 11293.0,
+  "retrieval_p95_ms": 352,
+  "ttft_p95_ms": 2813.1,
+  "total_p95_ms": 10105.3,
   "volume": "1000/day, bursts to 2 rps",
-  "measurement_note": "R5.S5 'at the expected volume (bursts to 2 rps)': total_p95 from the k6 load run (scripts/load.js: ramp to 2rps, hold 60s, 25rps over-limit burst). retrieval_p95 is the server-side D1 'retrieve' span p95 during the 2rps hold - the retrieve stage (embed+FTS+vector), the SAME measurement point as the locked local eval (LocalRunner.searcher.last_ms, 366ms). ttft_p95 is eval.run service-mode time-to-first-token (sources->first token), single-stream warm. GAP: at sustained 2rps the LLM answer stage queues on the single container (answer span med 6833ms), inflating total p95 to 11293.0ms (>10000) and retrieval p95 to 493ms (>300). Single-stream warm ALL budgets pass (retrieve p95 167ms, ttft 443.3ms, total 5755.4ms).",
+  "measurement_note": "R5.S5 'at the expected volume (bursts to 2 rps)' on standard-4 (4 vCPU / 12 GiB / 20 GB) - the ACCOUNT-MAXIMUM container instance (Cloudflare limits: vCPU/instance=4, memory=12 GiB, disk=20 GB; custom instances cannot exceed this). total_p95 from the k6 load run (scripts/load.js: ramp to 2rps, hold 60s, 25rps over-limit burst). retrieval_p95 is the server-side D1 'retrieve' span p95 during the 2rps hold - the retrieve stage (embed+FTS+vector), the SAME measurement point as the locked local eval. ttft_p95 is eval.run service-mode time-to-first-token (sources->first token), single-stream warm. RESULT: all three budgets STILL FAIL on the maximum instance. Root cause is upstream Workers AI, not container CPU: (1) the gemma-4-26b answer stage queues under concurrency - a DIRECT upstream probe (no container, var/ai-concurrency-probe.py) stretches total p95 from 24.3s at concurrency 1 to 38.2s at concurrency 15; (2) the bge-m3 embedding call inside 'retrieve' is spiky (150-487ms even single-stream), so retrieve p95 352 at 2rps exceeds 300; (3) single-stream ttft catches upstream first-token spikes (g018 23.9s, g001 2.8s) -> p95 2813. Container CPU is NOT the binding constraint: standard-3 (2 vCPU) total p95 was 24110ms, standard-4 (4 vCPU) halved it to 10105ms, but the residual is upstream generation + embedding latency. uvicorn runs a SINGLE worker (GIL-bound asyncio token relay); adding workers would break the per-process global 2rps/20-in-flight rate limiter (locked R6.S1/R5.S5), so it is not an available fix. No larger instance exists and no allowed config lever meets the budgets without weakening a locked test/decision (chat model is pinned by D015/D019). GAP escalated to the Coordinator/user.",
   "gaps": [
-    "total_p95_ms 11293.0 > 10000 at 2rps (k6 http_req_duration p95; expected-response p95 12302.8)",
-    "retrieval_p95_ms 493 > 300 at 2rps (server-side retrieve span p95, n=113)"
+    "retrieval_p95_ms 352 > 300 at 2rps (server-side retrieve span p95, n=121; upstream bge-m3 embedding tail, 150-487ms even single-stream)",
+    "ttft_p95_ms 2813.1 > 2000 single-stream warm (eval.run --limit 20 --concurrency 1; upstream gemma first-token spikes g018=23946.9ms, g001=2813.1ms; 18/20 turns <=868.8ms)",
+    "total_p95_ms 10105.3 > 10000 at 2rps (k6 http_req_duration p95; expected-response p95 11304.4; marginal ~1% over, upstream answer-stage queueing p95 9733ms)"
   ],
   "supplementary": {
+    "instance": "standard-4 (4 vCPU / 12 GiB / 20 GB), account-maximum; version 6ec7442b, container_start captured via wrangler tail + Containers API configuration {vcpu:4,memory:12288,disk:20000}",
     "single_stream_warm": {
-      "retrieve_span_p95_ms": 167,
-      "retrieve_span_values_ms": [
-        114,
-        119,
-        129,
-        131,
-        135,
-        138,
-        145,
-        146,
-        148,
-        148,
-        149,
-        150,
-        154,
-        154,
-        155,
-        155,
-        157,
-        167
-      ],
-      "ttft_p95_ms": 443.3,
-      "total_p95_ms": 5755.4,
-      "retrieval_client_proxy_p95_ms": 896.3,
-      "note": "eval.run --base-url --limit 15 --concurrency 1; client time-to-sources proxy (retrieval_client_proxy) adds ~300-700ms network RTT from the measurement machine and is NOT the retrieve stage; the server-side retrieve span is the requirement-aligned point."
+      "retrieve_span_p95_ms": 467,
+      "retrieve_span_values_ms": [150, 151, 165, 170, 177, 178, 180, 180, 200, 203, 231, 235, 264, 267, 343, 345, 359, 422, 467, 487],
+      "ttft_p95_ms": 2813.1,
+      "ttft_values_ms": [167.0, 207.7, 233.9, 258.8, 261.1, 261.4, 264.5, 288.7, 303.6, 315.6, 320.2, 336.8, 363.7, 399.3, 400.2, 530.0, 554.1, 868.8, 2813.1, 23946.9],
+      "total_p95_ms": 7611.7,
+      "retrieval_client_proxy_p95_ms": 869.3,
+      "note": "eval.run --base-url --limit 20 --concurrency 1 on standard-4. retrieve span p95 467 single-stream already exceeds 300 (upstream bge-m3 embedding variance; at 06:00 on standard-1 it was 114-167ms - upstream latency is degraded ~2-3x this window). ttft p95 2813.1 is driven by two upstream first-token spikes; 18/20 turns are <=868.8ms. client time-to-sources proxy adds network RTT and is NOT the retrieve stage."
     },
     "at_volume_2rps_hold": {
-      "retrieve_span_p95_ms": 493,
-      "retrieve_span_n": 113,
-      "answer_span_median_ms": 6833,
-      "answer_span_p95_ms": 9992,
-      "server_total_p95_ms": 11794,
-      "server_total_n": 113
+      "retrieve_span_p95_ms": 352,
+      "retrieve_span_n": 121,
+      "retrieve_span_median_ms": 196,
+      "answer_span_median_ms": 6570,
+      "answer_span_p95_ms": 9733,
+      "server_total_p95_ms": 10746,
+      "server_total_n": 121
     },
     "k6": {
       "exit_code": 99,
-      "http_req_duration_p95_ms": 11293.0,
-      "expected_response_p95_ms": 12302.8,
-      "http_reqs": 330,
-      "checks_rate": 0.9971014492753624,
-      "window_utc": [
-        "2026-12-16T06:00:14Z",
-        "2026-12-16T06:02:12Z"
-      ],
-      "note": "exit 99 = http_req_duration p95 threshold crossed; 429 burst responses carry Retry-After (checks 99.7%)."
+      "http_req_duration_p95_ms": 10105.3,
+      "expected_response_p95_ms": 11304.4,
+      "http_reqs": 340,
+      "checks_rate": 0.997229916897507,
+      "http_req_failed_rate": 0.4411764705882353,
+      "window_utc": ["2026-12-16T08:23:05Z", "2026-12-16T08:25:11Z"],
+      "note": "exit 99 = http_req_duration p95 threshold crossed (10105.3 > 10000). 429 burst responses carry Retry-After (checks 99.72%); http_req_failed 44.1% is mostly the 25rps over-limit burst (150/340). 1 chat timeout at 30s."
+    },
+    "instance_comparison_total_p95_ms": {
+      "standard-1_0.5vcpu": 11293.0,
+      "standard-3_2vcpu": 24110.0,
+      "standard-4_4vcpu": 10105.3,
+      "note": "standard-1 (0.5 vCPU) and standard-2 (1 vCPU) saturate container CPU at 20 SSE streams. standard-3 (2 vCPU) removed the CPU bottleneck but exposed upstream queueing (more accepted requests reach the saturated Workers AI answer stage -> total p95 24110, retrieve 460). standard-4 (4 vCPU, account max) halves total p95 to 10105 and retrieve to 352, but the residual is upstream generation+embedding latency. No larger instance exists."
+    },
+    "upstream_probe_direct_workers_ai": {
+      "tool": "var/ai-concurrency-probe.py (gemma-4-26b streaming DIRECT, no container, max_tokens=600)",
+      "concurrency_1": {"requests": 3, "total_med_ms": 14751.2, "total_p95_ms": 24326.9, "ttft_med_ms": 431.4},
+      "concurrency_15": {"requests": 15, "total_med_ms": 16021.4, "total_p95_ms": 38155.2, "ttft_med_ms": 703.7},
+      "note": "Decisive: concurrent direct generation stretches upstream (total p95 24.3s->38.2s) with NO container involved, so a bigger container cannot fix total_p95. The bottleneck is Workers AI gemma-4-26b capacity under concurrency."
+    },
+    "cost": {
+      "total_monthly_usd": 40.89,
+      "breakdown": {"workers_paid": 5.0, "container": 34.39, "workers_ai": 1.5, "d1": 0.0},
+      "volume": "1000 queries/day",
+      "cap_usd": 75,
+      "note": "standard-4 within the D008 $75 cap (R10.S3 green). Cost is NOT the binding constraint - the maximum affordable instance still misses the latency budgets."
     }
   },
-  "captured_at": "2026-12-16T06:02:12Z"
+  "captured_at": "2026-12-16T08:30:31Z"
 }

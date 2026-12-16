@@ -76,10 +76,13 @@ full document (earlier tasks' A7 notes live on their `tasks.md` lines until then
   in-flight limits are per-process, so one instance keeps them global. Cut:
   no horizontal scale; a multi-instance deployment needs a shared limiter
   (production gap below).
-- **standard-1 instance** (0.5 vCPU / 4 GiB): sized for the expected volume
-  with latency headroom, not for burst scale. Cost assumptions are named in
-  `scripts/cost_estimate.py` (awake hours, CPU/query, embed tokens, eval
-  cadence) and checkable against the usage dashboard.
+- **standard-4 instance** (4 vCPU / 12 GiB / 20 GB): the account-maximum
+  container size (Cloudflare limits vCPU/instance=4, memory=12 GiB, disk=20 GB;
+  custom instances cannot exceed it). Chosen after standard-1/2 saturated
+  container CPU at 20 SSE streams and standard-3 exposed an upstream Workers AI
+  bottleneck. Cost assumptions are named in `scripts/cost_estimate.py` (awake
+  hours, CPU/query, embed tokens, eval cadence), checkable against the usage
+  dashboard ($40.89/mo at 1000 queries/day, within the $75 cap).
 - **Secrets fixed at container start**: a rotated secret applies on the next
   container start (redeploy or sleep→wake), not to a running instance.
 - **Deployed NFR evidence is post-deploy**: cold start, warm latency, nightly
@@ -97,6 +100,16 @@ must close, beyond the named limits above:
 - **Scale & availability**: single instance, single region, no failover;
   rate limits and the spend-cache are per-process. Production needs a shared
   limiter (e.g. Durable Object counters), multi-instance routing and SLOs.
+- **Latency at volume (R5.S5, unmet)**: even on the maximum instance, retrieval
+  p95 352 ms (>300), ttft p95 2813 ms (>2000) and total p95 10.1 s (>10 s) at
+  2 rps miss the budgets. The binding constraint is upstream Workers AI
+  (gemma-4-26b generation queues under concurrency; bge-m3 embedding latency is
+  spiky), not container CPU - a direct no-container probe stretches total p95
+  24.3 s→38.2 s from concurrency 1→15. uvicorn is single-worker (GIL-bound
+  relay); adding workers would break the global rate limiter. Production needs
+  a faster/dedicated inference path (provisioned throughput, a faster model, or
+  streaming-friendly serving) plus query-embedding caching, not a bigger
+  container. See `docs/evidence/latency-warm.json`.
 - **Guard coverage**: PII redaction, injection detection, topic guard and URL
   canonicalization are deterministic heuristics with labelled differential
   tests — production should add model-based classifiers and a red-team loop.

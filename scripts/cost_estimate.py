@@ -18,7 +18,9 @@ Pricing sources:
 Named assumptions (verifiable against the deployed usage dashboard):
 - A1: 1,000 queries/day x 30 days = 30,000 queries/mo (the requirement volume).
 - A2: container awake ~300 h/mo: keep-warm Mon-Fri 08:00-20:00 UTC (~264 h)
-  + pre-warm + off-hours on-demand traffic. standard-1 = 0.5 vCPU / 4 GiB / 8 GB.
+  + pre-warm + off-hours on-demand traffic. standard-4 = 4 vCPU / 12 GiB / 20 GB
+  (largest predefined size; standard-1/2 saturated container CPU at 20 SSE
+  streams, standard-3 exposed an upstream Workers AI bottleneck, R5.S5).
 - A3: ~0.5 s local CPU per query (sanitize + FTS5 + cosine + SSE); generation
   runs upstream on Workers AI, so active vCPU stays inside the included quota.
 - A4: ~60 embedding tokens/query (current + previous sanitized question);
@@ -41,11 +43,11 @@ CAP_USD = 75.0  # D008
 # --- Workers Paid base plan -------------------------------------------------
 WORKERS_PAID = 5.0
 
-# --- Container (standard-1: 0.5 vCPU, 4 GiB memory, 8 GB disk) ---------------
+# --- Container (standard-4: 4 vCPU, 12 GiB memory, 20 GB disk) --------------
 AWAKE_HOURS = 300.0  # A2
-MEM_GIB = 4.0
-DISK_GB = 8.0
-VCPU = 0.5
+MEM_GIB = 12.0
+DISK_GB = 20.0
+VCPU = 4.0
 CPU_SECONDS_PER_QUERY = 0.5  # A3
 
 mem_gib_hours = MEM_GIB * AWAKE_HOURS
