@@ -1,0 +1,68 @@
+name: "Rebuild RAG index (ingest + index)"
+# Manual button: rebuild the documentation corpus + RAG index on demand and
+# redeploy. Mirrors nightly.yml (same setup, ingest deps, Chromium, deploy);
+# nightly.yml keeps the 03:00 schedule.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Ingest source: live = crawl help.taxdome.com (Playwright); snapshot = rebuild from the committed corpus + embeddings cache (offline, fast)"
+        type: choice
+        options: [live, snapshot]
+        default: live
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build web UI (Workers Static Assets source)
+        run: cd web && npm ci && npm run build
+
+      - name: Install ingestion dependencies
+        run: pip install numpy httpx playwright
+
+      - name: Install Chromium for the live crawl
+        if: inputs.source == 'live'
+        run: python -m playwright install --with-deps chromium
+
+      - name: Live rebuild (best-effort)
+        id: live
+        if: inputs.source == 'live'
+        continue-on-error: true
+        env:
+          WORKERS_AI_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: python -m ingest --source=live
+
+      - name: Alert + fallback to committed snapshot on challenge
+        if: steps.live.outcome == 'failure'
+        run: |
+          echo "::warning title=Live crawl degraded::Cloudflare challenge or low page yield - falling back to the committed snapshot (source=snapshot)."
+          python -m ingest --source=snapshot
+
+      - name: Snapshot rebuild (manual source=snapshot)
+        if: inputs.source == 'snapshot'
+        run: python -m ingest --source=snapshot
+
+      - name: Ensure index exists (snapshot) when live was skipped
+        if: steps.live.outcome == 'success'
+        run: test -f corpus/index/manifest.json || python -m ingest --source=snapshot
+
+      - name: Deploy to Cloudflare (idempotent)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: npx --yes wrangler deploy --config deploy/wrangler.jsonc
