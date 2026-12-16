@@ -10,6 +10,76 @@ docs don't cover it. It never makes things up.
 
 ---
 
+## How it works
+
+### Indexing (offline: image build + nightly)
+
+```mermaid
+flowchart TD
+    subgraph SRC["Corpus source (D010/D011)"]
+        HC["help.taxdome.com<br/>(no sitemap/API, behind a Cloudflare bot check)"]
+        LIVE["--source=live<br/>Playwright in Docker<br/>article/main → markdown"]
+        SNAP["--source=snapshot<br/>corpus/*.md committed in git<br/>694 pages"]
+        HC --> LIVE
+        LIVE -- "bot challenge / low page yield<br/>→ exit 1, snapshot untouched" --> SNAP
+        LIVE -- ok --> SNAP
+    end
+
+    SNAP --> CHUNK["Chunk on h1–h3<br/>~1800 chars, 350 overlap<br/>sha256 per chunk → 2353 chunks"]
+    CHUNK --> CACHE{"Vector for this sha256<br/>already in corpus/embeddings.npy?"}
+    CACHE -- yes --> VEC["vectors.npy<br/>2353 × 1024 float32"]
+    CACHE -- no --> EMB["Workers AI<br/>@cf/baai/bge-m3<br/>batches of 64"] --> VEC
+    CHUNK --> FTS["fts5.db<br/>SQLite FTS5 (BM25)"]
+    CHUNK --> MAN["manifest.json<br/>page_count, chunk_count"]
+
+    VEC & FTS & MAN --> STAGE["corpus/index.staging"]
+    STAGE --> GUARD{"pages ≥ 90%<br/>of the previous index?"}
+    GUARD -- no --> KEEP["swap refused:<br/>previous index stays active"]
+    GUARD -- yes --> SWAP["blue/green swap<br/>→ corpus/index"]
+    SWAP --> IMG["Docker image<br/>(RUN python -m ingest --source=snapshot)"]
+    IMG --> DEPLOY["wrangler deploy<br/>Cloudflare Containers"]
+
+    CRON["GitHub Actions nightly<br/>03:00 UTC"] -.-> LIVE
+```
+
+### One question (runtime)
+
+```mermaid
+flowchart TD
+    U["Support agent<br/>React UI"] -->|"POST /api/chat + JWT"| W["Cloudflare Worker"]
+    W --> C["FastAPI in the container"]
+    C --> AUTH{"JWT valid?<br/>rate limits / spend cap"}
+    AUTH -- no --> E401["401 / 429"]
+    AUTH -- yes --> PII["PII redaction<br/>regex + name dictionary<br/>→ [CLIENT_NAME]…"]
+    PII --> INJ{"Looks like<br/>prompt injection?"}
+    INJ -- yes --> REF["Refusal: injection_detected<br/>(no LLM call)"]
+    INJ -- no --> Q["Retrieval query =<br/>question + previous question in the session"]
+
+    Q --> EMBQ["bge-m3: query vector"]
+    Q --> BM25["FTS5 BM25<br/>top-50"]
+    EMBQ --> COS["cosine vs all 2353 chunks<br/>top-50 (numpy)"]
+    COS & BM25 --> RRF["RRF fusion: Σ 1/(60+rank)<br/>top-5, ≤2 chunks per article"]
+    COS --> TOP["top_cosine =<br/>max over the whole index"]
+
+    TOP --> GATE{"top_cosine ≥ 0.6005?<br/>(calibrated on 24 questions)"}
+    GATE -- no --> ABS["Abstention: out_of_corpus<br/>no LLM call, $0"]
+    GATE -- yes --> LLM["LLM: gemma-4-26b<br/>system prompt + 5 chunks + history ≤6 turns<br/>SSE stream"]
+    RRF --> LLM
+    LLM -- "error before the first token" --> FB["fallback model: glm-4.7-flash<br/>(once)"]
+    FB --> GRD
+    LLM --> GRD{"Guardian:<br/>cited URL ∈ retrieved chunks?<br/>topic payments/permissions/tax?"}
+    GRD -- "sensitive topic,<br/>no valid citation" --> ABS2["Abstention: sensitive_no_citation"]
+    GRD -- "sensitive topic +<br/>valid citation" --> ADV["Answer + «not certain -<br/>verify in the article»"]
+    GRD -- other topic --> ANS["Answer + Source: url"]
+
+    ADV & ANS & ABS & ABS2 & REF --> D1[("D1: sessions, turns,<br/>traces, cost, events")]
+    CB["Circuit breakers:<br/>Workers AI chat / embed, D1"] -.-> LLM
+    CB -.-> EMBQ
+    CB -.-> D1
+```
+
+---
+
 ## Run locally
 
 > **No Cloudflare token? Just use the live demo.** The AI calls (the `bge-m3`
