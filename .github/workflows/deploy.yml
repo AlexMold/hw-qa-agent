@@ -4,8 +4,9 @@ name: deploy
 # applies D1 migrations and redeploys the Worker + container. Idempotent.
 # nightly.yml keeps the 03:00 UTC index refresh; this workflow is the redeploy
 # on code changes. Requires repo secrets: CF_API_TOKEN (deploy scope: Workers
-# Scripts:Edit + Workers AI:Edit + D1:Edit), CF_ACCOUNT_ID, JWT_SECRET (>=32),
-# DEMO_PASSWORD. Setup order: docs/runbook.md.
+# Scripts:Edit + Workers AI:Edit + D1:Edit + Workers Containers), CF_ACCOUNT_ID.
+# Optional: JWT_SECRET (>=32), DEMO_PASSWORD - when absent the Worker keeps its
+# manually-set secrets (runbook step 4). Setup order: docs/runbook.md.
 on:
   push:
     branches: [master]
@@ -41,7 +42,9 @@ jobs:
 
       # Runtime secrets live in the Worker, never in the repo (D009). The
       # container reads them at start(); a changed secret applies on the next
-      # container start. secret put is idempotent.
+      # container start. secret put is idempotent. GUARD: only put a secret
+      # when its GitHub value is non-empty - an absent secret must NOT overwrite
+      # the manually-set Worker secret with an empty string (would break auth).
       - name: Sync runtime secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
@@ -49,6 +52,18 @@ jobs:
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
         run: |
-          printf '%s' "$JWT_SECRET" | npx --yes wrangler secret put JWT_SECRET --config deploy/wrangler.jsonc
-          printf '%s' "$DEMO_PASSWORD" | npx --yes wrangler secret put DEMO_PASSWORD --config deploy/wrangler.jsonc
-          printf '%s' "$CLOUDFLARE_API_TOKEN" | npx --yes wrangler secret put CF_API_TOKEN --config deploy/wrangler.jsonc
+          if [ -n "$JWT_SECRET" ]; then
+            printf '%s' "$JWT_SECRET" | npx --yes wrangler secret put JWT_SECRET --config deploy/wrangler.jsonc
+          else
+            echo "JWT_SECRET GitHub secret absent - keeping the Worker's existing value"
+          fi
+          if [ -n "$DEMO_PASSWORD" ]; then
+            printf '%s' "$DEMO_PASSWORD" | npx --yes wrangler secret put DEMO_PASSWORD --config deploy/wrangler.jsonc
+          else
+            echo "DEMO_PASSWORD GitHub secret absent - keeping the Worker's existing value"
+          fi
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            printf '%s' "$CLOUDFLARE_API_TOKEN" | npx --yes wrangler secret put CF_API_TOKEN --config deploy/wrangler.jsonc
+          else
+            echo "CF_API_TOKEN GitHub secret absent - keeping the Worker's existing value"
+          fi
