@@ -6,16 +6,16 @@ no evidence fabricated.** Full CP5 GREEN happens in the post-deploy phase
 (Coordinator gathers evidence + re-runs). Task checkboxes and the checkpoint
 box are NOT marked (Coordinator only).
 
-Commits (red@236ada7 is the ancestor):
-- `2cc1a1d` production Dockerfile + .dockerignore + static-UI mount in main.py
-- `f9cbda1` deploy/worker.ts + deploy/wrangler.jsonc + .gitignore/gitleaks tooling-dir rows
-- `f85dbe2` cost_estimate.py + deploy.sh + deploy.yml + nightly/ci workflow fixes
-- `63eff9e` proposal.md + docs (service/runbook/known-limits/agent-prompts) + check-docs.sh
+Commits (red@bc007b0 is the ancestor):
+- `e93ed8e` production Dockerfile + .dockerignore + static-UI mount in main.py
+- `5759df7` deploy/worker.ts + deploy/wrangler.jsonc + .gitignore/gitleaks tooling-dir rows
+- `9ecb862` cost_estimate.py + deploy.sh + deploy.yml + nightly/ci workflow fixes
+- `c283af8` proposal.md + docs (service/runbook/known-limits/agent-prompts) + check-docs.sh
 - (this report + gate log + prompt/route retention committed after)
 
 History note (honest): the first commit attempt raced a parallel message-file
 write, producing two commits whose messages did not match their contents.
-Nothing was pushed; the branch was reset to 236ada7 and re-committed in four
+Nothing was pushed; the branch was reset to bc007b0 and re-committed in four
 sequential steps with per-batch message files. Contents are identical; the
 final history above is the truthful one.
 
@@ -110,8 +110,8 @@ final history above is the truthful one.
 
 | check | result |
 |---|---|
-| locked `tests/cli/test_platform.py` BEFORE prep (red@236ada7) | 9 failed, EXIT=1 (logged) |
-| locked `tests/cli/test_platform.py` AFTER prep (gates@63eff9e) | **4 passed** (R10.S3, R11.S1–S3), 5 failed (CF-observed), EXIT=1 (logged) |
+| locked `tests/cli/test_platform.py` BEFORE prep (red@bc007b0) | 9 failed, EXIT=1 (logged) |
+| locked `tests/cli/test_platform.py` AFTER prep (gates@c283af8) | **4 passed** (R10.S3, R11.S1–S3), 5 failed (CF-observed), EXIT=1 (logged) |
 | `bash scripts/gates.sh` | 11 gates + negative smokes, 10 s, EXIT=0 |
 | `anti-slop .` | EXIT=0 report-only; pre-existing judged rows; cost_estimate.py deficit 0.0 |
 | CP1-4 locked subset (regression after static mount) | 47 pytest + 3 e2e, EXIT=0 |

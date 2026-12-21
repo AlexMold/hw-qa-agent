@@ -43,6 +43,6 @@ defects, not code debt; recorded here for audit, not in known-debt.md.
 
 ## Gates (Coordinator-verified)
 
-- GATE_LOG: PASS (gates@58c51b3 green, red@f1559d5 precedes; T8 correction appended).
-- LOCK_GATE: PASS (20 locked paths clean against lockCommit 9db50fe).
+- GATE_LOG: PASS (gates@9b70140 green, red@7d740e3 precedes; T8 correction appended).
+- LOCK_GATE: PASS (20 locked paths clean against lockCommit 1688376).
 - CP1 serial locked gate: 10/10. gates.sh: 11 gates + negative smokes. anti-slop: exit 0.

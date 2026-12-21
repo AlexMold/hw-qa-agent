@@ -1,14 +1,14 @@
 # Adversarial review — scaffold-support-qa, checkpoint 1 (tasks 1-3)
 
 reviewedBy: adversarial (1 fresh context)
-reviewed: 7d72199..3917608
+reviewed: 06ce925..66eabce
 decisionLog: D001-D023 read; active rows checked against the diff: D008, D009, D011, D012, D013, D014, D016, D017, D018, D020, D021, D022, D023
 window: 2026-12-15, one pass, fresh context
-recheckCondition: re-review any commit after 3917608 that touches deploy/migrations/0001_init.sql cost storage, backend/src/taxdome_qa/ports.py, or any file under backend/, web/, scripts/, contracts/, deploy/; that commit must append a fresh gates@<commit> entry to reviews/gates-checkpoint-1.log
+recheckCondition: re-review any commit after 66eabce that touches deploy/migrations/0001_init.sql cost storage, backend/src/taxdome_qa/ports.py, or any file under backend/, web/, scripts/, contracts/, deploy/; that commit must append a fresh gates@<commit> entry to reviews/gates-checkpoint-1.log
 
 ## Method
 
-- T1 judged from `changes/scaffold-support-qa/reviews/gates-checkpoint-1.log` (last entry gates@3917608, GATE_LOG: PASS) per the review brief. No gate was re-run.
+- T1 judged from `changes/scaffold-support-qa/reviews/gates-checkpoint-1.log` (last entry gates@66eabce, GATE_LOG: PASS) per the review brief. No gate was re-run.
 - `scripts/slop-grep.sh` does not exist in the repo. Manual grep replaced the C3/C4 pre-filter (commands under F2 and in the Method evidence below).
 - All other checks ran read-only: `git diff/show/grep`, file reads, and one `python3` timezone probe (output pasted under F2).
 - No subagents or reviewers were spawned.
@@ -111,8 +111,8 @@ gitleaks.toml:15 allowlists `^changes/.*/reviews/gates-checkpoint-1\.log$`.
 
 ## Verified claims (evidence pointers)
 
-- R1.S1/R1.S2: `backend/tests/test_smoke.py` asserts 200 for `/health`, 501 for all four product routes, and the OpenAPI declaration (requestBody, parameters, 200/501 responses). Gate log entry gates@355bb91 shows the Docker boot and `POST /api/auth/login -> 501`, `POST /api/chat -> 501`, `GET /api/sessions/s1 -> 501`, `POST /api/feedback -> 501`. `contracts/openapi.json` declares all four paths with requestBody and responses 200/422/501.
-- R2.S1/R2.S2: `scripts/gates.sh` runs exactly the eleven gates, one negative smoke per gate (inject, expect exit 1, revert), and the elapsed-time check `>= 60` exits 1. Gate log gates@3917608: `gate suite ok: 11 gates + negative smokes in 7s (<60s)`, twelve `negative smoke ok` lines. `.github/workflows/ci.yml` runs `bash scripts/gates.sh` plus a docker job that boots the stub and asserts `/api/chat` 501.
+- R1.S1/R1.S2: `backend/tests/test_smoke.py` asserts 200 for `/health`, 501 for all four product routes, and the OpenAPI declaration (requestBody, parameters, 200/501 responses). Gate log entry gates@dc727f0 shows the Docker boot and `POST /api/auth/login -> 501`, `POST /api/chat -> 501`, `GET /api/sessions/s1 -> 501`, `POST /api/feedback -> 501`. `contracts/openapi.json` declares all four paths with requestBody and responses 200/422/501.
+- R2.S1/R2.S2: `scripts/gates.sh` runs exactly the eleven gates, one negative smoke per gate (inject, expect exit 1, revert), and the elapsed-time check `>= 60` exits 1. Gate log gates@66eabce: `gate suite ok: 11 gates + negative smokes in 7s (<60s)`, twelve `negative smoke ok` lines. `.github/workflows/ci.yml` runs `bash scripts/gates.sh` plus a docker job that boots the stub and asserts `/api/chat` 501.
 - R3.S1/R3.S2: `web/package.json` script `codegen` → `web/src/api/generated/schema.ts` (426 lines, all four paths). `scripts/check-openapi-drift.sh` regenerates both the snapshot from the app and `schema.ts` from the snapshot, then `cmp`s each. Two separate negative smokes mutate each file and exit 1.
 - R4.S1/R4.S2: `backend/.importlinter` declares layers `taxdome_qa.api` → `rag` → `retrieval` → `llm` → `store`; import-linter analyzed 8 real files (gate log), and the injected `from taxdome_qa.api import router` into `store` fails the gate. `web/.dependency-cruiser.cjs` forbids `^src` → `backend/`; the injected backend import exits non-zero.
 - D1 schema: six tables match the proposal Data design column by column; `spans.created_at` present; 12 indexes (six `created_at`, three `session_id`, two `trace_id`, one `question_hash`); PK and FK constraints as specified.

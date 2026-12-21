@@ -19,14 +19,14 @@ Status: **COMPLETE** - one autonomous amendment executed per arbiter verdict `re
 
 ## Commits (explicit paths only)
 
-- `4d29648707f50054a8c72e6456b48978f8d8c9d2` - tests/backend/test_auth.py + tests/backend/test_sessions.py (the amended locked tests).
-- `19b5386` - changes/build-support-qa-mvp/test-lock.json + changes/build-support-qa-mvp/reviews/test-amendments.md.
-- Uncommitted CP1 Implementer work (corpus/, ingest/, backend auth, etc.) untouched and NOT committed. Locked paths clean: `git diff --quiet 4d29648 HEAD -- tests/ web/e2e/ web/playwright.config.ts` and same vs worktree -> both exit 0.
+- `c2ae9fffe8be58cd72d028b57257f9062e70cd60` - tests/backend/test_auth.py + tests/backend/test_sessions.py (the amended locked tests).
+- `848165d` - changes/build-support-qa-mvp/test-lock.json + changes/build-support-qa-mvp/reviews/test-amendments.md.
+- Uncommitted CP1 Implementer work (corpus/, ingest/, backend auth, etc.) untouched and NOT committed. Locked paths clean: `git diff --quiet c2ae9ff HEAD -- tests/ web/e2e/ web/playwright.config.ts` and same vs worktree -> both exit 0.
 
 ## test-lock.json (validated fail-closed)
 
-- `lockCommit` = **4d29648707f50054a8c72e6456b48978f8d8c9d2** (commit holding the amended locked tests).
-- `redCommit` = **f1559d5078226e9b8d93b7a8fd3b3e124d38d349** unchanged (original proved RED, matches `red@` header in gates-tests.log).
+- `lockCommit` = **c2ae9fffe8be58cd72d028b57257f9062e70cd60** (commit holding the amended locked tests).
+- `redCommit` = **7d740e343b61d3b504b82e8f1159dafd791743c4** unchanged (original proved RED, matches `red@` header in gates-tests.log).
 - `lockedFiles`, `serialCommand`, `checkpoints` byte-identical to pre-amendment (programmatic comparison vs HEAD version). test_auth.py stays CP1, test_sessions.py stays CP2 - no remap needed.
 - Validation PASS: exactly five keys; both SHAs resolve (`git cat-file -e <sha>^{commit}`); checkpoints 1..5 present and subsets of lockedFiles.
 
@@ -34,7 +34,7 @@ Status: **COMPLETE** - one autonomous amendment executed per arbiter verdict `re
 
 | # | Checkpoint | Test | Reason | Old Commit | New Commit | Arbiter |
 |---|---|---|---|---|---|---|
-| 1 | 1 | test_i1_agentid_only_from_verified_claims | CP2 behavior (chat+sessions, tasks 5-6) mis-mapped into CP1 file test_auth.py; relocated to test_sessions.py (CP2), body unchanged | f1559d5 | 4d29648 | test-defect-arbiter-1 (PASS) |
+| 1 | 1 | test_i1_agentid_only_from_verified_claims | CP2 behavior (chat+sessions, tasks 5-6) mis-mapped into CP1 file test_auth.py; relocated to test_sessions.py (CP2), body unchanged | 7d740e3 | c2ae9ff | test-defect-arbiter-1 (PASS) |
 
 ## Hygiene
 

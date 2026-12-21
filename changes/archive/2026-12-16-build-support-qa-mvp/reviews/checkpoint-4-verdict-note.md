@@ -30,8 +30,8 @@ The reviewer genuinely verified the graded eval core:
 
 ## Gates (Coordinator-verified)
 
-- GATE_LOG: PASS (gates@31bb7ba green matches HEAD 3e4348e, red@e61efe6 precedes/ancestor).
-- LOCK_GATE: PASS (20 locked paths clean against lockCommit 9db50fe).
+- GATE_LOG: PASS (gates@c4f8512 green matches HEAD 3cc0281, red@91f8502 precedes/ancestor).
+- LOCK_GATE: PASS (20 locked paths clean against lockCommit 1688376).
 - CP4 locked gate: 7 pytest + 3 e2e GREEN (R9.S1-S3, R7.S1-S3, R8.S1-S3). CP1-4 serial: 47 pytest
   + 3 e2e GREEN (no regression). Full serial 9 failures ALL in tests/cli/test_platform.py (CP5).
 - Genuine live eval via env Workers-AI token: acceptable 0.88 (44/50), precision 0.90, abstention

@@ -44,7 +44,7 @@ genuine measurements; no value was fabricated. One genuine NFR gap is named hone
 
 ### 4. docs/evidence/nightly-refresh.json (R2.S2) — PENDING COORDINATOR
 Not written (by instruction). nightly.yml workflow_dispatch runs against origin/master, which must
-first contain the worker.ts scheduler fix (commit `3ccf0c8`, unpushed) + the deploy.yml guard fix.
+first contain the worker.ts scheduler fix (commit `3f0c5fe`, unpushed) + the deploy.yml guard fix.
 Coordinator pushes, then `gh workflow run nightly.yml --ref master`, monitors, writes the JSON
 {run_id, trigger, elapsed_minutes ≤15, exit_code 0, steps:[rebuild, wrangler deploy]}.
 
@@ -93,8 +93,8 @@ Pending-Coordinator-push. Not triggered here (by instruction). The deploy.yml gu
 Coordinator's push safe (absent JWT_SECRET/DEMO_PASSWORD GitHub secrets no longer blank the Worker).
 
 ## Files changed / commits
-- `.github/workflows/deploy.yml` — secret-sync guard (only put non-empty secrets). Commit `4feeae5`.
-- `deploy/wrangler.jsonc` — (a) D1 database_id fill `f3ee273`; (b) top-level `crons` mirror for the
+- `.github/workflows/deploy.yml` — secret-sync guard (only put non-empty secrets). Commit `973ed6d`.
+- `deploy/wrangler.jsonc` — (a) D1 database_id fill `efc3ed8`; (b) top-level `crons` mirror for the
   locked R6.S2 test (wrangler deploys from `triggers.crons`; dry-run + real deploy exit 0, schedules
   correct). Commit (b) pending in this evidence commit.
 - `docs/evidence/deploy.json`, `cold-start.json`, `latency-warm.json` — new evidence (this commit).

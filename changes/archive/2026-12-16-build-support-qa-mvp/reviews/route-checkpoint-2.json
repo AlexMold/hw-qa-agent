@@ -5,6 +5,6 @@
   "classifier": "hard-rule",
   "reason": "hard_rule: risk_high (task 4 PII sanitizer)",
   "cycle": 0,
-  "pre_spawn_sha": "5618eca056ead4df019618a600b08238df4f4da5",
+  "pre_spawn_sha": "acad778c3925d657be9936660d4f7abd437ad7a5",
   "implementer": "qwen-token-plan-individual/qwen4-max"
 }

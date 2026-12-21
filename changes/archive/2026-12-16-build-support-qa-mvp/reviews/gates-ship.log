@@ -1,4 +1,4 @@
-gates@437f9401b81f758491eb868d266d6e68e878c66a: sh tests/run-locked.sh
+gates@e6697da0acc87e2cbcc2b0f7972ef9cfa718c25d: sh tests/run-locked.sh
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
 FAILED tests/cli/test_platform.py::test_r5_s5_warm_latency_budget - assert 35...
@@ -13,7 +13,7 @@ Running 3 tests using 1 worker
   3 passed (2.3s)
 EXIT=1
 
-gates@437f9401b81f758491eb868d266d6e68e878c66a: bash scripts/gates.sh
+gates@e6697da0acc87e2cbcc2b0f7972ef9cfa718c25d: bash scripts/gates.sh
 negative smoke ok: gitleaks (exit 1)
 negative smoke ok: hadolint (exit 1)
 gate suite ok: 11 gates + negative smokes in 12s (<60s)

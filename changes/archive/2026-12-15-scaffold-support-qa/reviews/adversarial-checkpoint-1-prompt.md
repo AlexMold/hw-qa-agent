@@ -1,8 +1,8 @@
 Review only — do not edit files, do not commit, do not run the implementation.
 Do not spawn reviewers or subagents of your own; if another pass is needed, recommend it in your report.
 Keep every file you write inside the repo, scratch and reports included: a path outside it stalls on a human approval.
-Repo: /workspace/taxdome-help-qa. Checkpoint 1 = tasks 1, 2, 3 of changes/scaffold-support-qa/tasks.md (change type: non-API/UI, lite track). Diff: `git diff 7d72199..3917608` (scaffold source commits 355bb91, 7810503, 3917608; later commits touch only changes/ evidence).
-Gate log: changes/scaffold-support-qa/reviews/gates-checkpoint-1.log (last entry gates@3917608, GATE_LOG: PASS). Judge T1 from the log; spend tokens on T2-T7 and the other rubrics, not on re-running gates. If you must re-run a gate, run it SOLO and paste the command + output + EXIT into your report file.
+Repo: /workspace/taxdome-help-qa. Checkpoint 1 = tasks 1, 2, 3 of changes/scaffold-support-qa/tasks.md (change type: non-API/UI, lite track). Diff: `git diff 06ce925..66eabce` (scaffold source commits dc727f0, 78ec128, 66eabce; later commits touch only changes/ evidence).
+Gate log: changes/scaffold-support-qa/reviews/gates-checkpoint-1.log (last entry gates@66eabce, GATE_LOG: PASS). Judge T1 from the log; spend tokens on T2-T7 and the other rubrics, not on re-running gates. If you must re-run a gate, run it SOLO and paste the command + output + EXIT into your report file.
 Read changes/scaffold-support-qa/proposal.md, tasks.md, specs/scaffold/spec.md, docs/decision-log.md (active rows D001-D023) and AGENTS.md first. This is a non-API/UI change: no test-lock.json, no locked files.
 You are the adversarial reviewer (1 fresh context). Run EVERY check in the rubric below (all four persona tables C/S/T/W).
 Bias: disprove. Start from what the task claims and try to break it; approval is what survives, not the goal.
@@ -13,7 +13,7 @@ Write findings in ASD-STE100 Simplified Technical English: one idea per sentence
 No command runs longer than 60 s (`timeout 60` or `gtimeout 60` if available). No search outside the repo. The brief or corpus excerpt you need is in the repo — ask for a copy instead of reading a path outside it.
 Write ONE check table with exactly these columns: | # | Subject | Req | State | Result |
 Req = required | optional | required if <condition>, copied from the rubric. State = evaluated | notRun | notApplicable. Result starts with pass or fail, then the finding ID. Every finding, optional ones included, sits in its row's Result.
-Then a `verdict: PASS|DEGRADE|BLOCK` line; the Coordinator recomputes it from the rows with scripts/review-verdict.mjs and a mismatch voids the report. Add the decision-log row IDs you checked. Header: reviewedBy: adversarial (1 fresh context), reviewed: 7d72199..3917608, decisionLog, window, recheckCondition.
+Then a `verdict: PASS|DEGRADE|BLOCK` line; the Coordinator recomputes it from the rows with scripts/review-verdict.mjs and a mismatch voids the report. Add the decision-log row IDs you checked. Header: reviewedBy: adversarial (1 fresh context), reviewed: 06ce925..66eabce, decisionLog, window, recheckCondition.
 Write it to the pinned report file changes/scaffold-support-qa/reviews/adversarial-checkpoint-1.md, then run `agents report`. The report file is the truth; the nudge only wakes the parent.
 
 Specific things to disprove for this scaffold:

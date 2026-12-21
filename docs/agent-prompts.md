@@ -62,7 +62,7 @@ log, locked oracle), the TDD obligation, and the hard boundaries:
 > final gates@ commit.
 
 > API/UI LOCK RULE: MUST NOT edit ANY lockedFiles path […] nor test-lock.json.
-> lockCommit=9db50fe. Locked tests are the oracle. Unlocked unit tests
+> lockCommit=1688376. Locked tests are the oracle. Unlocked unit tests
 > allowed. Genuinely wrong locked test → STOP TEST_DEFECT.
 
 > Commit in small honest steps with EXPLICIT paths […] — NEVER git add -A /

@@ -33,7 +33,7 @@ Added step for the manual `snapshot` choice: `Snapshot rebuild (manual source=sn
 
 - YAML parses cleanly with `npx --yes js-yaml .github/workflows/rebuild-index.yml` (exit 0); `on.workflow_dispatch.inputs.source` shows type `choice`, options `["live", "snapshot"]`, default `"live"`; step sequence verified.
 - `git status --porcelain | grep -F '.context'` printed nothing before commit.
-- Committed with explicit path: `293601e` — only `.github/workflows/rebuild-index.yml`. Not pushed; no locked files or checkboxes touched; `nightly.yml` unchanged.
+- Committed with explicit path: `b63f2f1` — only `.github/workflows/rebuild-index.yml`. Not pushed; no locked files or checkboxes touched; `nightly.yml` unchanged.
 
 ## Files changed
 

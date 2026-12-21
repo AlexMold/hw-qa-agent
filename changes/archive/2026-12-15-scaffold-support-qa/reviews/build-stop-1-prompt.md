@@ -16,7 +16,7 @@ Work the tasks in order; say which task you start. Build the monorepo skeleton e
 
 After each task: implement it plus its tests, run its Verify command, and append the PASTED output to changes/scaffold-support-qa/reviews/gates-checkpoint-1.log under a `gates@<commit>: <commands run>` header. Under each pasted command write its exit code on its own line `EXIT=<code>` (use `cmd; echo "EXIT=$?"`). Counts/failures are pasted from output, never retyped. A correction is a new entry, never an edit. The log must show the changed source files were actually exercised (coverage paths naming them, or a control check that fails when the change is reverted).
 
-Commit in small honest steps with EXPLICIT paths only — never `git add -A`, never `git add changes/<id>/`, never `git commit -am`. Generated TS types (web/src/api/generated/schema.ts) and contracts/openapi.json ARE committed (the drift gate needs a committed baseline). Build dist/ is git-ignored. The repo already has commit 7d72199 (design artifacts); you add the skeleton on top.
+Commit in small honest steps with EXPLICIT paths only — never `git add -A`, never `git add changes/<id>/`, never `git commit -am`. Generated TS types (web/src/api/generated/schema.ts) and contracts/openapi.json ARE committed (the drift gate needs a committed baseline). Build dist/ is git-ignored. The repo already has commit 06ce925 (design artifacts); you add the skeleton on top.
 
 Run the gate suite in bash (no LLM tokens): the 11 gates plus `anti-slop /workspace/taxdome-help-qa` (findings are DEGRADE rows, report-only). Docker build + npm ci may exceed 60s — that is fine for the Implementer (your deadline is 20m); poll readiness rather than fixed sleeps, and `docker rm -f` the test container before/after.
 

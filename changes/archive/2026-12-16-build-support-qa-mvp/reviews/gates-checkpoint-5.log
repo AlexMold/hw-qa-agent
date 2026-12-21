@@ -1,4 +1,4 @@
-red@236ada784999a1f3f669d81b882c4e089ef92061: sh tests/run-locked.sh tests/cli/test_platform.py
+red@bc007b0f626cc0271ff0385342849e9d941a5e16: sh tests/run-locked.sh tests/cli/test_platform.py
 FFFFFFFFF                                                                [100%]
 =================================== FAILURES ===================================
 ________________________ test_r2_s2_nightly_ci_refresh _________________________
@@ -221,7 +221,7 @@ FAILED tests/cli/test_platform.py::test_r11_s3_cut_matrix_and_prompts - Asser...
 9 failed, 1 warning in 0.05s
 EXIT=1
 
-gates@63eff9ec66a59f90925e3f2e769ebd5c708e47e9: sh tests/run-locked.sh tests/cli/test_platform.py
+gates@c283af82ac57c615d490164dfabfd9445847f14e: sh tests/run-locked.sh tests/cli/test_platform.py
 # CP5 PREPARATION PHASE: R10.S3 (cost) + R11.S1-S3 (docs) GREEN (4 passed).
 # R2.S2/R5.S5/R6.S2/R10.S1/R10.S2 stay RED: CF-observed evidence + live URL pending the user's manual deploy (Coordinator gathers post-deploy). No evidence fabricated.
 FFFFF....                                                                [100%]
@@ -370,7 +370,7 @@ FAILED tests/cli/test_platform.py::test_r10_s2_reviewer_access_and_observability
 5 failed, 4 passed, 1 warning in 0.07s
 EXIT=1
 
-gates@63eff9ec66a59f90925e3f2e769ebd5c708e47e9: bash scripts/gates.sh
+gates@c283af82ac57c615d490164dfabfd9445847f14e: bash scripts/gates.sh
 == gate: ruff ==
 All checks passed!
 == gate: mypy ==
@@ -471,7 +471,7 @@ negative smoke ok: hadolint (exit 1)
 gate suite ok: 11 gates + negative smokes in 10s (<60s)
 EXIT=0
 
-gates@63eff9ec66a59f90925e3f2e769ebd5c708e47e9: anti-slop .
+gates@c283af82ac57c615d490164dfabfd9445847f14e: anti-slop .
 # report-only exit 0; findings are the pre-existing CP1-4 judged rows (god_function/empty_except with justification, phantom_import taxdome_qa from eval/, ports.py clone cluster); new scripts/cost_estimate.py deficit 0.0
 == anti-slop JS/TS: eslint-plugin-slop (recent-changes) ==
 
@@ -504,7 +504,7 @@ gates@63eff9ec66a59f90925e3f2e769ebd5c708e47e9: anti-slop .
 {"file":"scripts/cost_estimate.py","deficit_score":0.0,"issues":[],"semantic":0}
 EXIT=0
 
-gates@63eff9ec66a59f90925e3f2e769ebd5c708e47e9: sh tests/run-locked.sh <CP1-4 locked subset: 13 py files + web/e2e/chat.e2e.ts>
+gates@c283af82ac57c615d490164dfabfd9445847f14e: sh tests/run-locked.sh <CP1-4 locked subset: 13 py files + web/e2e/chat.e2e.ts>
 # regression check after the static-UI mount in main.py: 47 pytest + 3 e2e GREEN
 
 Running 3 tests using 1 worker
@@ -524,7 +524,7 @@ local checks (preparation phase, no remote auth):
 - npx wrangler d1 migrations apply taxdome-help-qa --local -> 0001_init.sql applied, 19 commands, EXIT=0 (no 0002: schema unchanged vs store INSERTs)
 - hadolint deploy/Dockerfile (docker v2.12.0) -> EXIT=0
 
-gates@f3ee2735d50949953324c77564d831ae9bf1516d: post-deploy CF-observed evidence gathering (tasks 13-14) - live URL https://taxdome-help-qa.alex-gribcov-engineer.workers.dev
+gates@efc3ed83e7016634832d823c56f59a60d9478669: post-deploy CF-observed evidence gathering (tasks 13-14) - live URL https://taxdome-help-qa.alex-gribcov-engineer.workers.dev
 # Coordinator deployed twice (exit 0, versions 3798d2e1 / 9cf6cdfe). Evidence-gatherer verified live + reproduced cold start + k6 load.
 
 ## deploy verification + wrangler tail sample (R10.S1/S2)
@@ -587,7 +587,7 @@ GATES_EXIT=0  gate suite ok: 11 gates + negative smokes in 10s (<60s)
 $ anti-slop .
 ANTISLOP_EXIT=0
 
-gates@f3ee2735d50949953324c77564d831ae9bf1516d: sh tests/run-locked.sh tests/cli/test_platform.py   # full CP5 locked gate (post-deploy)
+gates@efc3ed83e7016634832d823c56f59a60d9478669: sh tests/run-locked.sh tests/cli/test_platform.py   # full CP5 locked gate (post-deploy)
 test_r2_s2_nightly_ci_refresh        FAILED   # nightly-refresh.json missing - DEFERRED to Coordinator (push + workflow_dispatch)
 test_r5_s5_warm_latency_budget       FAILED   # assert 493 <= 300 - GENUINE NFR GAP at 2rps (retrieval 493>300, total 11293>10000)
 test_r6_s2_cold_start_and_keep_warm  PASSED
@@ -606,7 +606,7 @@ EXIT=1
 # (the next AND largest size; Cloudflare account limit vCPU/instance=4, mem=12 GiB,
 # disk=20 GB - custom instances cannot exceed it). Real values recorded; R5.S5 stays RED.
 
-gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: bash scripts/deploy.sh   # standard-4 redeploy (env token only, policy)
+gates@3715989c93d081cfb5f8d5ca0b7d08468fedefad: bash scripts/deploy.sh   # standard-4 redeploy (env token only, policy)
 DEPLOY_EXIT=0  Current Version ID: 6ec7442b-d120-4e83-bcb1-c5d89e924e62  (2026-12-16T08:21:52Z)
 # instance-size-change logic destroyed standard-3 (exit 137) and started standard-4:
 $ sh var/perf-wake.sh   # wrangler tail + /health wake
@@ -615,27 +615,27 @@ container_start: {"event":"container_start","instance":"standard-4"}
 $ sh var/instance-api.sh   # Containers REST API instance detail
 configuration {"vcpu":4,"memory":12288,"disk":20000}  state running  started_at 2026-12-16T08:22:10.683Z  # = standard-4 confirmed
 
-gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: k6 run -e BASE_URL=https://taxdome-help-qa.alex-gribcov-engineer.workers.dev -e TOKEN=<jwt> scripts/load.js   # via var/k6-run.sh, 3 warm chats first
+gates@3715989c93d081cfb5f8d5ca0b7d08468fedefad: k6 run -e BASE_URL=https://taxdome-help-qa.alex-gribcov-engineer.workers.dev -e TOKEN=<jwt> scripts/load.js   # via var/k6-run.sh, 3 warm chats first
 K6_EXIT=99  http_req_duration p(95)=10105.3ms (>10000 threshold crossed)  expected_response p95=11304.4ms
 http_reqs=340  checks rate=99.72%  http_req_failed=44.1% (mostly 25rps burst 429+Retry-After)  window 08:23:05Z->08:25:11Z
 $ sh var/perf-spans.sh   # server-side D1 spans bucketed across the k6 window
 [hold_2rps] retrieve n=121 med=196 p95=352 max=426 | answer med=6570 p95=9733 | server_total p95=10746
 # retrieval_p95 (locked point: server-side retrieve span p95 at 2rps) = 352 > 300  FAIL
 
-gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: python -m eval.run --base-url https://taxdome-help-qa.alex-gribcov-engineer.workers.dev --limit 20 --concurrency 1   # via var/perf-eval.sh, single-stream warm
+gates@3715989c93d081cfb5f8d5ca0b7d08468fedefad: python -m eval.run --base-url https://taxdome-help-qa.alex-gribcov-engineer.workers.dev --limit 20 --concurrency 1   # via var/perf-eval.sh, single-stream warm
 EVAL_EXIT=1  ttft_p95_ms=2813.1 (>2000)  total_p95_ms=7611.7  retrieval_client_proxy_p95=869.3
 # ttft outliers upstream: g018 first-token 23946.9ms, g001 2813.1ms; 18/20 turns <=868.8ms
 # (EVAL_EXIT=1 is the R9 quality gate on a PARTIAL --limit 20 run - acceptable_rate divides by the full 50 in-corpus; NOT a quality regression. Latency is the point here.)
 # server-side single-stream retrieve spans: 150-487ms, p95 467 (upstream bge-m3 embedding variance; >300 even single-stream)
 
-gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: sh var/ai-probe.sh   # decisive: gemma-4-26b streaming DIRECT, no container
+gates@3715989c93d081cfb5f8d5ca0b7d08468fedefad: sh var/ai-probe.sh   # decisive: gemma-4-26b streaming DIRECT, no container
 PROBE_EXIT=0  concurrency 1: total_p95 24326.9ms ttft_med 431.4 | concurrency 15: total_p95 38155.2ms ttft_med 703.7
 # upstream stretches under concurrency with NO container -> a bigger container cannot fix total_p95
 
-gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: python scripts/cost_estimate.py   # standard-4 (4 vCPU/12 GiB/20 GB)
+gates@3715989c93d081cfb5f8d5ca0b7d08468fedefad: python scripts/cost_estimate.py   # standard-4 (4 vCPU/12 GiB/20 GB)
 COST_EXIT=0  {"total_monthly_usd":40.89,"breakdown":{"workers_paid":5.0,"container":34.39,"workers_ai":1.5,"d1":0.0},"volume":"1000 queries/day"}  # <= $75 cap (R10.S3)
 
-gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: sh tests/run-locked.sh tests/cli/test_platform.py   # full CP5 locked gate (post standard-4 deploy)
+gates@3715989c93d081cfb5f8d5ca0b7d08468fedefad: sh tests/run-locked.sh tests/cli/test_platform.py   # full CP5 locked gate (post standard-4 deploy)
 test_r2_s2_nightly_ci_refresh        PASSED
 test_r5_s5_warm_latency_budget       FAILED   # assert 352 <= 300 - GENUINE NFR GAP (retrieval 352>300, ttft 2813>2000, total 10105>10000) on the ACCOUNT-MAX instance
 test_r6_s2_cold_start_and_keep_warm  PASSED
@@ -650,5 +650,5 @@ EXIT=1
 # R5.S5 genuine NFR gap on standard-4 (max instance). Root cause upstream Workers AI (probe above), NOT container CPU.
 # Real values recorded in docs/evidence/latency-warm.json (NOT faked). 8/9 pass. Escalated to Coordinator/user.
 
-gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a: bash scripts/gates.sh
+gates@3715989c93d081cfb5f8d5ca0b7d08468fedefad: bash scripts/gates.sh
 GATES_EXIT=0  gate suite ok: 11 gates + negative smokes in 13s (<60s)

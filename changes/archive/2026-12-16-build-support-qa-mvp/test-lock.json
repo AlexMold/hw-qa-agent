@@ -1,6 +1,6 @@
 {
-  "lockCommit": "9db50fe847d4472e3ee7556041eb242ce0e6dfd3",
-  "redCommit": "f1559d5078226e9b8d93b7a8fd3b3e124d38d349",
+  "lockCommit": "16883761c142b29e8058765254df44ed14f823c5",
+  "redCommit": "7d740e343b61d3b504b82e8f1159dafd791743c4",
   "lockedFiles": [
     "tests/backend/test_analytics.py",
     "tests/backend/test_auth.py",

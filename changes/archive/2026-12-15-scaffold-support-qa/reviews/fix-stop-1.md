@@ -29,7 +29,7 @@ EXIT=0
 
 ## Gate summary
 
-`bash scripts/gates.sh` SOLO on commit `54da3f9`: 11 gates + negative smokes green in 7s (<60s), pytest 5 passed (3 smoke + 2 new schema cost tests), EXIT=0. Appended to `changes/scaffold-support-qa/reviews/gates-checkpoint-1.log` under `gates@54da3f9`.
+`bash scripts/gates.sh` SOLO on commit `1fee793`: 11 gates + negative smokes green in 7s (<60s), pytest 5 passed (3 smoke + 2 new schema cost tests), EXIT=0. Appended to `changes/scaffold-support-qa/reviews/gates-checkpoint-1.log` under `gates@1fee793`.
 
 ## Files changed
 

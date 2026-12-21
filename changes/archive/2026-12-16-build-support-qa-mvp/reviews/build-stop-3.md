@@ -60,13 +60,13 @@ Task checkboxes and the checkpoint box left UNMARKED (Coordinator only).
 
 ## TDD evidence (red@ → GREEN)
 
-- `red@fb3c497f75e1524f3d2a18d14a646400dfb915a9` (verified
-  `git merge-base --is-ancestor` of gates@8a23cdd): CP3 locked gate on the
+- `red@533952127a910fa54f4c81a4836df06f75dd0cf8` (verified
+  `git merge-base --is-ancestor` of gates@68787db): CP3 locked gate on the
   post-CP2 state → **11 failed, 2 passed**, EXIT=1 — pasted at line 1 of
   `reviews/gates-checkpoint-3.log`. (The 2 trivial passes: 429-exclusion and
   half-open recovery pass without a breaker; the other 11 fail on missing
   guardian/breaker/guardrail/limit behavior.)
-- `gates@8a23cdd147f42b5a4451b44ce12e92fce69932c5`: CP3 locked gate →
+- `gates@68787db59a12a59e9ab369aac1b5929e490d24d8`: CP3 locked gate →
   **13 passed**, EXIT=0.
 - Per-task GREEN before commit: task 7 → locked guardian+pipeline 9/9 +
   differential 42/42; task 8 → locked guardian+breaker+guardrails 12/12 +
@@ -77,15 +77,15 @@ Task checkboxes and the checkpoint box left UNMARKED (Coordinator only).
 
 | entry | command | result |
 |---|---|---|
-| gates@8a23cdd | CP3 locked gate (4 files) | 13 passed, EXIT=0 |
-| gates@8a23cdd | full serial `sh tests/run-locked.sh` | 40 passed (CP1-3) + 16 pytest/3 Playwright failed — ALL failures in CP4-5 files (eval/tracing/feedback/analytics/platform/chat UI), EXIT=1 (later checkpoints, not a regression; noted in the log) |
-| gates@8a23cdd | serial scoped CP1-3 (9 files) | 40 passed, EXIT=0 |
-| gates@8a23cdd | `bash scripts/gates.sh` | 11 gates + 12 negative smokes ok, EXIT=0 |
-| gates@8a23cdd | `anti-slop .` | report-only DEGRADE signals, EXIT=0 |
+| gates@68787db | CP3 locked gate (4 files) | 13 passed, EXIT=0 |
+| gates@68787db | full serial `sh tests/run-locked.sh` | 40 passed (CP1-3) + 16 pytest/3 Playwright failed — ALL failures in CP4-5 files (eval/tracing/feedback/analytics/platform/chat UI), EXIT=1 (later checkpoints, not a regression; noted in the log) |
+| gates@68787db | serial scoped CP1-3 (9 files) | 40 passed, EXIT=0 |
+| gates@68787db | `bash scripts/gates.sh` | 11 gates + 12 negative smokes ok, EXIT=0 |
+| gates@68787db | `anti-slop .` | report-only DEGRADE signals, EXIT=0 |
 
 Last gates@ entries (gates.sh, anti-slop) EXIT=0. No lockedFiles path touched
-(`git diff --name-only fb3c497..HEAD` ∩ lockedFiles = ∅); test-lock.json
-untouched (lockCommit 9db50fe).
+(`git diff --name-only 5339521..HEAD` ∩ lockedFiles = ∅); test-lock.json
+untouched (lockCommit 1688376).
 
 Changed source exercised: locked CP3 tests drive the real app over HTTP
 (guardian via chat SSE; breakers via scripted mock failures + real read-only
@@ -120,7 +120,7 @@ installed in this environment. `scripts/load.js` is committed as the runnable
 check; cron wiring is committed; the scheduled handler lands with task 13.
 Recorded in docs/known-limits.md and here.
 
-## Files changed (fb3c497..7dfcfdf)
+## Files changed (5339521..7d764e8)
 
 - New: `backend/src/taxdome_qa/rag/{guardian,breaker,guardrails}.py`,
   `backend/src/taxdome_qa/api/{spend,limits}.py`,
@@ -136,8 +136,8 @@ Recorded in docs/known-limits.md and here.
   `retrieval/hybrid.py` (preload), `deploy/wrangler.jsonc` (crons),
   `contracts/openapi.json` + `web/src/api/generated/schema.ts` (re-dump +
   codegen, drift gate ok), `gitleaks.toml` (CP3 gate-log allowlist).
-- Commits: d3446dc (task 7) → e08be21 (task 8) → d18b876 (task 9 + contracts) →
-  8a23cdd (known-limits) → 7dfcfdf (gate log + allowlist).
+- Commits: c550548 (task 7) → 5f21195 (task 8) → a676caa (task 9 + contracts) →
+  68787db (known-limits) → 7d764e8 (gate log + allowlist).
 
 ## Caveats
 

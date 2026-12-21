@@ -36,8 +36,8 @@ the proposal Data Design. FPF: named, not papered over.
 
 ## Gates (Coordinator-verified)
 
-- GATE_LOG: PASS (gates@fd00876 green, red@5618eca precedes/ancestor; TDD red@ 17/17 fail → GREEN).
-- LOCK_GATE: PASS (20 locked paths clean against lockCommit 9db50fe).
+- GATE_LOG: PASS (gates@861a4b3 green, red@acad778 precedes/ancestor; TDD red@ 17/17 fail → GREEN).
+- LOCK_GATE: PASS (20 locked paths clean against lockCommit 1688376).
 - CP2 serial locked gate: 17/17. Full CP1+CP2 serial: 27/27 (no regression). gates.sh: 11 gates
   + negative smokes. anti-slop: exit 0. Live smoke via env Workers-AI token (bge-m3 1024d,
-  gemma + glm chat OK); fd00876 fixed OpenAI-compatible stream chunk parsing.
+  gemma + glm chat OK); 861a4b3 fixed OpenAI-compatible stream chunk parsing.

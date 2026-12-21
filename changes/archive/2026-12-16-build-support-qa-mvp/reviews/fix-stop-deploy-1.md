@@ -1,7 +1,7 @@
 # Fix stop report — deploy blocker 1 (task 13, CP5)
 
 Agent: fresh Fix-Implementer (strong), agent id a1e48c9d-e1fc-4906-9f53-bed59b3bfda1.
-Commit: `3ccf0c8` `fix(deploy): drop non-existent scheduler export from cloudflare:workers` — **deploy/worker.ts only** (2 lines). Not pushed (Coordinator pushes). No task checkboxes touched. No locked file touched. No remote deploy, no OAuth config read, no `wrangler whoami`.
+Commit: `3f0c5fe` `fix(deploy): drop non-existent scheduler export from cloudflare:workers` — **deploy/worker.ts only** (2 lines). Not pushed (Coordinator pushes). No task checkboxes touched. No locked file touched. No remote deploy, no OAuth config read, no `wrangler whoami`.
 
 ## Root cause
 
@@ -82,7 +82,7 @@ Zero `scheduler` references remain in the bundle.
 
 ## Files changed
 
-- `deploy/worker.ts` — committed `3ccf0c8` (2 lines: import + delay).
+- `deploy/worker.ts` — committed `3f0c5fe` (2 lines: import + delay).
 - `deploy/retention-cron.ts` — reviewed, **no change needed** (not committed, nothing to commit).
 - `deploy/wrangler.jsonc` — **not touched by me**. Note: it carries the Coordinator's uncommitted `database_id` fill (`REPLACE_WITH_D1_DATABASE_ID` → `bda8ea63-...` in both `d1_databases` and `vars.D1_DATABASE_ID`). Left in the working tree for the Coordinator to commit; deploys read the working tree so it is already effective.
 - Git-ignored helpers only: `var/tsconfig.worker.json`, `var/worker-dryrun/`, `var/commit-msg-fix-deploy-1.txt`.

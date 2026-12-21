@@ -23,13 +23,13 @@ The reviewer genuinely engaged the substance:
 
 ## Gates (Coordinator-verified)
 
-- GATE_LOG: PASS — stale-log correction: gitleaks.toml allowlist committed (7dfcfdf) after
-  gates@8a23cdd, so re-ran the suite at HEAD and appended gates@968b311 (13/13 CP3 locked +
-  11 gates + anti-slop EXIT=0); red@fb3c497 precedes/ancestor. Final HEAD c4a9146 (log correction).
-- LOCK_GATE: PASS (20 locked paths clean against lockCommit 9db50fe).
+- GATE_LOG: PASS — stale-log correction: gitleaks.toml allowlist committed (7d764e8) after
+  gates@68787db, so re-ran the suite at HEAD and appended gates@f1de3df (13/13 CP3 locked +
+  11 gates + anti-slop EXIT=0); red@5339521 precedes/ancestor. Final HEAD af9418e (log correction).
+- LOCK_GATE: PASS (20 locked paths clean against lockCommit 1688376).
 - CP3 serial locked gate: 13/13 (R5.S3, R12.S1-S3, R6.S1). Full CP1-3 serial: 40/40 (no regression).
 - Task 9 deployed-service NFR measurement (R6.S2/R5.S5) deferred to Checkpoint 13-14 per tasks.md;
-  local rate logic (R6.S1) locked at CP3. A7 named limits recorded in docs/known-limits.md (8a23cdd).
+  local rate logic (R6.S1) locked at CP3. A7 named limits recorded in docs/known-limits.md (68787db).
 
 ## Outcome
 

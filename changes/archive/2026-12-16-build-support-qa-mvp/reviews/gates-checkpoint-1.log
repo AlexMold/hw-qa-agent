@@ -1,4 +1,4 @@
-gates@7099a35c1f5b6e045a0f3d1f405982b1418800a0: sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py
+gates@f98acb7c4ab8517e49932ca0edc0df11c5c6effc: sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py
 ..........                                                               [100%]
 =============================== warnings summary ===============================
 backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
@@ -9,7 +9,7 @@ backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
 10 passed, 1 warning in 3.41s
 EXIT=0
 
-gates@7099a35c1f5b6e045a0f3d1f405982b1418800a0: bash scripts/gates.sh
+gates@f98acb7c4ab8517e49932ca0edc0df11c5c6effc: bash scripts/gates.sh
 == gate: ruff ==
 All checks passed!
 == gate: mypy ==
@@ -100,7 +100,7 @@ negative smoke ok: hadolint (exit 1)
 gate suite ok: 11 gates + negative smokes in 8s (<60s)
 EXIT=0
 
-gates@7099a35c1f5b6e045a0f3d1f405982b1418800a0: anti-slop .
+gates@f98acb7c4ab8517e49932ca0edc0df11c5c6effc: anti-slop .
 == anti-slop JS/TS: eslint-plugin-slop (recent-changes) ==
 == anti-slop Python: ai-slop-detector 3.23.0 ==
 {"file":"backend/src/taxdome_qa/api/__init__.py","deficit_score":0.0,"issues":[],"semantic":0}
@@ -124,7 +124,7 @@ gates@7099a35c1f5b6e045a0f3d1f405982b1418800a0: anti-slop .
 {"file":"ingest/workers_ai.py","deficit_score":2.590851000634829,"issues":[{"rule":"undeclared_dependency","line":13,"severity":"medium","symbol":"<module>"}],"semantic":0}
 EXIT=0
 
-red@f1559d5078226e9b8d93b7a8fd3b3e124d38d349: sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py
+red@7d740e343b61d3b504b82e8f1159dafd791743c4: sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py
 FFFF..F...F                                                              [100%]
 =================================== FAILURES ===================================
 _____________________ test_r1_s1_snapshot_rebuild_offline ______________________
@@ -258,7 +258,7 @@ FAILED tests/backend/test_auth.py::test_i1_agentid_only_from_verified_claims
 6 failed, 5 passed, 1 warning in 3.46s
 EXIT=1
 
-gates@58c51b34985457548bde59109db8b7ea329718a9: sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py
+gates@9b701400aa3e8f9c6562d465739322b300597013: sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py
 ..........                                                               [100%]
 =============================== warnings summary ===============================
 backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
@@ -269,14 +269,14 @@ backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
 10 passed, 1 warning in 3.48s
 EXIT=0
 
-gates@58c51b34985457548bde59109db8b7ea329718a9: bash scripts/gates.sh
+gates@9b701400aa3e8f9c6562d465739322b300597013: bash scripts/gates.sh
 negative smoke ok: openapi-drift (exit 1)
 negative smoke ok: gitleaks (exit 1)
 negative smoke ok: hadolint (exit 1)
 gate suite ok: 11 gates + negative smokes in 9s (<60s)
 EXIT=0
 
-gates@58c51b34985457548bde59109db8b7ea329718a9: anti-slop .
+gates@9b701400aa3e8f9c6562d465739322b300597013: anti-slop .
 EXIT=0
 {"file":"ingest/tests/test_swap.py","deficit_score":0.0,"issues":[],"semantic":0}
 {"file":"ingest/workers_ai.py","deficit_score":2.590851000634829,"issues":[{"rule":"undeclared_dependency","line":13,"severity":"medium","symbol":"<module>"}],"semantic":0}

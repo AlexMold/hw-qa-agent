@@ -9,7 +9,7 @@ Implementer: fresh strong child (qwen4-max). Date: 2026-12-15.
   deterministic regex (email/phone/card/account/tax-id) + name dictionary →
   `[CLIENT_NAME]`/`[EMAIL]`/`[PHONE]`/`[CARD_NUMBER]`/`[ACCOUNT_ID]`/`[TAX_ID]`;
   `PIIFilter` on log handlers (I2 defense in depth; questions are never logged raw).
-  Shipped BEFORE consumers (commit ea29824 precedes 51cb6a0/e2c440c). The same
+  Shipped BEFORE consumers (commit 658df49 precedes 0c58e12/5332516). The same
   `sanitize()` is the entry point for feedback comments (route wiring = task 11).
 - **Task 5 Sessions + D1 store adapter** — `store/d1.py` implements
   SessionStore/TraceStore/FeedbackStore/EventStore: local SQLite seam
@@ -34,15 +34,15 @@ Task checkboxes and the checkpoint box left UNMARKED (Coordinator only).
 
 ## TDD evidence (red@ → GREEN)
 
-- `red@5618eca` (ancestor of gates@, verified `git merge-base --is-ancestor`):
+- `red@acad778` (ancestor of gates@, verified `git merge-base --is-ancestor`):
   CP2 locked gate on stub state → **17/17 FAILED** (501 stubs), EXIT=1 — pasted in
   `reviews/gates-checkpoint-2.log` line 1.
-- `gates@fd00876`: CP2 locked gate → **17 passed**, EXIT=0
+- `gates@861a4b3`: CP2 locked gate → **17 passed**, EXIT=0
   (R5.S4, R4.S1–S3, R5.S1/S2/S6, I1/I2/I3/I5 faces).
-- `gates@fd00876`: full serial CP1+CP2 (`test_ingest, test_auth, test_sanitize,
+- `gates@861a4b3`: full serial CP1+CP2 (`test_ingest, test_auth, test_sanitize,
   test_sessions, test_pipeline`) → **27 passed**, EXIT=0 — no CP1 regression.
-- `gates@fd00876`: `bash scripts/gates.sh` → **11 gates + negative smokes in 9s**, EXIT=0.
-- `gates@fd00876`: `anti-slop .` → EXIT=0 (report-only rows below).
+- `gates@861a4b3`: `bash scripts/gates.sh` → **11 gates + negative smokes in 9s**, EXIT=0.
+- `gates@861a4b3`: `anti-slop .` → EXIT=0 (report-only rows below).
 - Changed source is exercised by the locked suite through the real boundaries:
   sanitizer at mock-Workers-AI egress + real SQLite turn rows + capfd stdout;
   store/caps/history through real HTTP + real SQLite; retrieval against the REAL
@@ -52,24 +52,24 @@ Task checkboxes and the checkpoint box left UNMARKED (Coordinator only).
 
 CF_API_TOKEN/CLOUDFLARE_API_TOKEN + CF_ACCOUNT_ID present in env; no wrangler/OAuth
 used. Real REST: bge-m3 embed → 1024d ✓; `@cf/google/gemma-4-26b-a4b-it` and
-`@cf/zai-org/glm-4.7-flash` chat → content "OK" ✓. Finding fixed in fd00876: real
+`@cf/zai-org/glm-4.7-flash` chat → content "OK" ✓. Finding fixed in 861a4b3: real
 models stream OpenAI-compatible chunks (`choices[].delta.content`), not the mock's
 `{"response":...}`; adapter now parses both (locked mock contract unchanged).
 
-## Files changed (commits d69acee..fd00876)
+## Files changed (commits 71af82c..861a4b3)
 
-- d69acee reviews: CP2 red log + prompt/route retention
-- ea29824 task 4: `rag/sanitize.py`, `backend/tests/test_sanitize.py`
-- 51cb6a0 task 5: `ports.py`, `store/d1.py`, `api/__init__.py` (GET sessions),
+- 71af82c reviews: CP2 red log + prompt/route retention
+- 658df49 task 4: `rag/sanitize.py`, `backend/tests/test_sanitize.py`
+- 0c58e12 task 5: `ports.py`, `store/d1.py`, `api/__init__.py` (GET sessions),
   `main.py` (store wiring), `backend/tests/test_sessions.py`, tiktoken dep
   (`backend/pyproject.toml`, `backend/uv.lock`)
-- e2c440c task 6: `llm/workers_ai.py`, `retrieval/hybrid.py`, `rag/pipeline.py`,
+- 5332516 task 6: `llm/workers_ai.py`, `retrieval/hybrid.py`, `rag/pipeline.py`,
   `ports.py` (TurnStore), `api/__init__.py` (chat SSE), `main.py` (pipeline wiring +
   log filter), `backend/tests/test_retrieval.py`, `backend/tests/test_pipeline.py`,
   `backend/tests/test_smoke.py` (chat no longer 501; feedback still 501)
-- f628012 contracts: `contracts/openapi.json` re-dumped + `web/src/api/generated/schema.ts`
+- 7383a2a contracts: `contracts/openapi.json` re-dumped + `web/src/api/generated/schema.ts`
   regenerated (drift gate ok); `gitleaks.toml` CP2 gate-log allowlist
-- fd00876 fix(llm): OpenAI-compatible chunk parsing (live-smoke finding)
+- 861a4b3 fix(llm): OpenAI-compatible chunk parsing (live-smoke finding)
 
 No lockedFiles path touched; test-lock.json untouched; `.context` never staged
 (checked before every commit); no specs/ or decision-log edits.

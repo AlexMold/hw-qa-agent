@@ -6,7 +6,7 @@ Status: **DONE** — 2nd TEST_DEFECT amendment applied, gate GREEN for test_auth
 
 `tests/backend/test_auth.py::test_r3_s2_bad_tokens_generic_401` built the tampered variant as `jwt_sign({**payload, "agentId": "mallory"}, TEST_JWT_SECRET)` — re-signed with the CORRECT secret. For stateless JWT (D014) that is a cryptographically valid token; requiring 401 for it was wrong.
 
-Fix (user-specified, minimal): modified payload keeps the ORIGINAL signature of `good`, no re-sign. Diff of commit `9db50fe` (12 insertions, 1 deletion, one file):
+Fix (user-specified, minimal): modified payload keeps the ORIGINAL signature of `good`, no re-sign. Diff of commit `1688376` (12 insertions, 1 deletion, one file):
 
 - imports: `+import json`, `+b64url` added to the existing `from harness import (...)` list.
 - tampered construction replaced:
@@ -24,7 +24,7 @@ tampered = (
 )
 ```
 
-No other token variant, no assertion, no other test touched. The `for bad in (...)` loop and the `401` + `{"error":"unauthorized"}` assertions are byte-identical (visible in `git show 9db50fe`). No local helper needed — harness `b64url` + stdlib `json` suffice. Auth stays STATELESS; no token registry added or removed here (registry removal is the next Implementer run's job).
+No other token variant, no assertion, no other test touched. The `for bad in (...)` loop and the `401` + `{"error":"unauthorized"}` assertions are byte-identical (visible in `git show 1688376`). No local helper needed — harness `b64url` + stdlib `json` suffice. Auth stays STATELESS; no token registry added or removed here (registry removal is the next Implementer run's job).
 
 ## Signature-mismatch proof (var/amend2-check.py, git-ignored scratch)
 
@@ -42,11 +42,11 @@ No other token variant, no assertion, no other test touched. The `for bad in (..
 
 | commit | content |
 |---|---|
-| `9db50fe847d4472e3ee7556041eb242ce0e6dfd3` | tests/backend/test_auth.py only (explicit path) |
-| `0185850` | test-lock.json + reviews/test-amendments.md only (explicit paths) |
+| `16883761c142b29e8058765254df44ed14f823c5` | tests/backend/test_auth.py only (explicit path) |
+| `b9dff6b` | test-lock.json + reviews/test-amendments.md only (explicit paths) |
 
-- `lockCommit` = **9db50fe847d4472e3ee7556041eb242ce0e6dfd3**.
-- `redCommit` = **f1559d5078226e9b8d93b7a8fd3b3e124d38d349** unchanged.
+- `lockCommit` = **16883761c142b29e8058765254df44ed14f823c5**.
+- `redCommit` = **7d740e343b61d3b504b82e8f1159dafd791743c4** unchanged.
 - `lockedFiles`, `serialCommand`, `checkpoints` unchanged.
 - Fail-closed validation (`var/validate-lock.py`): **LOCK_VALIDATION: PASS** — exactly 5 keys, both SHAs resolve, checkpoints 1..5 subsets of lockedFiles covering all 15 test files, 20 locked paths, `red@` header matches gates-tests.log.
 
@@ -54,7 +54,7 @@ No other token variant, no assertion, no other test touched. The `for bad in (..
 
 | # | Checkpoint | Test | Reason | Old Commit | New Commit | Arbiter |
 |---|---|---|---|---|---|---|
-| 2 | 1 | test_r3_s2_bad_tokens_generic_401 (tampered variant) | 2nd amendment, user-approved: tampered was re-signed with the correct secret = valid stateless JWT per D014; changed to modified payload with ORIGINAL signature (no re-sign); auth stays stateless, no token registry | 4d29648 | 9db50fe | user decision (no arbiter) |
+| 2 | 1 | test_r3_s2_bad_tokens_generic_401 (tampered variant) | 2nd amendment, user-approved: tampered was re-signed with the correct secret = valid stateless JWT per D014; changed to modified payload with ORIGINAL signature (no re-sign); auth stays stateless, no token registry | c2ae9ff | 1688376 | user decision (no arbiter) |
 
 ## Hygiene
 

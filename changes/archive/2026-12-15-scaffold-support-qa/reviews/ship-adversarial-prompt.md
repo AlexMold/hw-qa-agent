@@ -134,7 +134,7 @@ Acceptance: R2.S1, R2.S2, R3.S2 pass · Verify: `bash scripts/gates.sh && bash s
 ### Fix cycle 1 (Checkpoint 1)
 
 #### Fix C15 (cycle 1)
-- [x] F1/C15 BLOCK: cost REAL float drift in 0001_init.sql → INTEGER micro-USD (D024) + backend/tests/test_schema_cost.py (RED/GREEN). Fix commit 54da3f9. Adversarial recheck (cycle2, --base cycle1) verdict PASS. Optional F2/F3/F4/F5 → docs/known-debt.md (not fixed in loop).
+- [x] F1/C15 BLOCK: cost REAL float drift in 0001_init.sql → INTEGER micro-USD (D024) + backend/tests/test_schema_cost.py (RED/GREEN). Fix commit 1fee793. Adversarial recheck (cycle2, --base cycle1) verdict PASS. Optional F2/F3/F4/F5 → docs/known-debt.md (not fixed in loop).
 
 ### Testing Strategy
 Structural checks only (no product behavior): pytest smoke (app boots, /health 200, four product routes 501), vitest smoke (App renders), gate exit codes incl. one negative smoke per gate (inject lint/type/coupling/secret violation → exit 1 → revert), import-linter backend layer contract against real stub modules, dependency-cruiser web isolation, openapi-drift (snapshot + schema.ts), gates.sh <60 s timing. The stub app booting with enumerated routes is the precondition for the MVP /tests RED validity (501, not 404). No load test here (NFR load is the MVP change).
@@ -148,13 +148,13 @@ Structural checks only (no product behavior): pytest smoke (app boots, /health 2
 
 --- SHIP REVIEW MECHANICS (lite track: ONE adversarial reviewer, all four tables) ---
 Review only — do not edit files, do not commit, do not run the implementation. Do not spawn subagents. Keep every file inside the repo.
-Repo: /workspace/taxdome-help-qa. Change: scaffold-support-qa (non-API/UI, lite). Review the COMPLETE change diff against base: `git diff 7d72199..HEAD` (scaffold source commits 355bb91, 7810503, 3917608, 54da3f9 + evidence). This is the Phase 7 ship review, not a Checkpoint recheck.
-Gate log: changes/scaffold-support-qa/reviews/gates-ship.log (gates@511c4c6, GATE_LOG: PASS; gate suite EXIT=0; anti-slop --prove HOLD exit 1 read by reasons = measurement_changed + new finding function_clone_cluster ports.py = DEGRADE row C6 in docs/known-debt.md, NOT a BLOCK). Judge T1 from the log.
+Repo: /workspace/taxdome-help-qa. Change: scaffold-support-qa (non-API/UI, lite). Review the COMPLETE change diff against base: `git diff 06ce925..HEAD` (scaffold source commits dc727f0, 78ec128, 66eabce, 1fee793 + evidence). This is the Phase 7 ship review, not a Checkpoint recheck.
+Gate log: changes/scaffold-support-qa/reviews/gates-ship.log (gates@ee71ec8, GATE_LOG: PASS; gate suite EXIT=0; anti-slop --prove HOLD exit 1 read by reasons = measurement_changed + new finding function_clone_cluster ports.py = DEGRADE row C6 in docs/known-debt.md, NOT a BLOCK). Judge T1 from the log.
 MANDATORY: your check table MUST contain EVERY rubric row below (all C/S/T/W IDs) with an explicit state — review-verdict.mjs --mode adversarial rejects missing rows. Emit the complete table.
 You are the adversarial reviewer (1 fresh context), bias disprove. Run EVERY check. required+(failed|notRun)=BLOCK; optional finding=DEGRADE; notApplicable stays a row. A PASS check is one row, no prose.
 Verify the ship claims: 3/3 tasks done with evidence; stub boots (/health 200, /openapi.json 3.1, four product routes 501 with models); 11 gates + negative smokes + <60s; drift gate catches stale snapshot AND schema.ts; import-linter on real modules; D1 schema six tables with created_at + cost INTEGER micro-USD (D024); .context hygiene; no product behavior leaked (RAG/auth/ingestion/eval/chat UI are the MVP change). Optional findings F2-F5 + C6 are in docs/known-debt.md (DEGRADE, accepted).
 ASD-STE100 Simplified Technical English findings (one idea per sentence, <=20 words per instruction, active voice, copy IDs/paths/numbers verbatim). No command >60s (timeout 60 / gtimeout 60). No search outside the repo.
-Write ONE table | # | Subject | Req | State | Result | (EVERY rubric ID; Result starts pass/fail then finding ID), then `verdict: PASS|DEGRADE|BLOCK` and the decision-log rows checked. Header: reviewedBy: adversarial (1 fresh context), reviewed: 7d72199..HEAD, decisionLog, window, recheckCondition.
+Write ONE table | # | Subject | Req | State | Result | (EVERY rubric ID; Result starts pass/fail then finding ID), then `verdict: PASS|DEGRADE|BLOCK` and the decision-log rows checked. Header: reviewedBy: adversarial (1 fresh context), reviewed: 06ce925..HEAD, decisionLog, window, recheckCondition.
 Write to changes/scaffold-support-qa/reviews/ship-adversarial.md, then run `agents report`. The report file is the truth.
 
 --- RUBRIC (ALL rows required) ---

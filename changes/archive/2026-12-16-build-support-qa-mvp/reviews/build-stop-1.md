@@ -16,7 +16,7 @@ Status: **CP1 complete.** Locked serial gate GREEN (10/10), 11 gates + negative 
 
 ## CP1 serial gate result
 
-`sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py` → **10 passed** (R1.S1, R1.S2, R1.S3, R2.S1, R3.S1-S3, I1), exit 0 at commit `7099a35c1f5b6e045a0f3d1f405982b1418800a0`. Full pasted output: `reviews/gates-checkpoint-1.log` (`gates@7099a35…` lines, EXIT=0 ×3). `bash scripts/gates.sh` → 11 gates + negative smokes in 8 s, exit 0. `anti-slop .` → exit 0; findings are report-only (lazy playwright import flagged phantom_import, fixture HTTP handler flagged interface_only_class, chunk_page/crawl_pages god_function — named limits, no action this checkpoint).
+`sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py` → **10 passed** (R1.S1, R1.S2, R1.S3, R2.S1, R3.S1-S3, I1), exit 0 at commit `f98acb7c4ab8517e49932ca0edc0df11c5c6effc`. Full pasted output: `reviews/gates-checkpoint-1.log` (`gates@f98acb7…` lines, EXIT=0 ×3). `bash scripts/gates.sh` → 11 gates + negative smokes in 8 s, exit 0. `anti-slop .` → exit 0; findings are report-only (lazy playwright import flagged phantom_import, fixture HTTP handler flagged interface_only_class, chunk_page/crawl_pages god_function — named limits, no action this checkpoint).
 
 ## Evidence files (committed)
 
@@ -27,12 +27,12 @@ Status: **CP1 complete.** Locked serial gate GREEN (10/10), 11 gates + negative 
 
 `corpus/embeddings.npy` = (2353, 1024) float32. Verified against live Workers AI bge-m3 REST (account 24c0c5d2…, wrangler OAuth refreshed via `npx wrangler whoami`, scope ai:write present): 3 sampled chunks (first/middle/last) re-embedded → cosine cache-vs-live **0.999998 / 0.999999 / 0.999998**. Not a fixture. After the article_1003 content update the full cache was rebuilt via `ingest.build_cache` (37 batches, all real bge-m3); snapshot rebuild stays offline (R1.S1 passes with API/TOKEN env stripped).
 
-## Files changed (commits 521eca6 → 7099a35)
+## Files changed (commits 211c8cb → f98acb7)
 
-- `521eca6` auth: `backend/src/taxdome_qa/api/{auth,minter,__init__}.py`, `main.py`, `backend/pyproject.toml`, `uv.lock`, `backend/tests/{conftest,test_auth,test_smoke}.py`, `contracts/openapi.json`, `web/src/api/generated/schema.ts`, `scripts/{gates,check-openapi-drift}.sh`
-- `4328c8e` ingest: `ingest/` (crawl, chunk, index, swap, build_cache, record_evidence, workers_ai, Dockerfile, run_live_docker.sh, tests), `corpus/` (694 md + manifest.json + embeddings.npy), `.gitignore` (rebuild output ignored)
-- `4123fd6` ci: `.github/workflows/nightly.yml`
-- `7099a35` evidence: `docs/evidence/{live-crawl,live-challenge}.json`
+- `211c8cb` auth: `backend/src/taxdome_qa/api/{auth,minter,__init__}.py`, `main.py`, `backend/pyproject.toml`, `uv.lock`, `backend/tests/{conftest,test_auth,test_smoke}.py`, `contracts/openapi.json`, `web/src/api/generated/schema.ts`, `scripts/{gates,check-openapi-drift}.sh`
+- `fd0d5b0` ingest: `ingest/` (crawl, chunk, index, swap, build_cache, record_evidence, workers_ai, Dockerfile, run_live_docker.sh, tests), `corpus/` (694 md + manifest.json + embeddings.npy), `.gitignore` (rebuild output ignored)
+- `9f0ea2b` ci: `.github/workflows/nightly.yml`
+- `f98acb7` evidence: `docs/evidence/{live-crawl,live-challenge}.json`
 - decision-log: worktree restored to HEAD (no commit needed — the row was never committed)
 
 ## Not done / out of scope

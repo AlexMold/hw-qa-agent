@@ -30,11 +30,11 @@ Task checkboxes and the checkpoint box are NOT marked (Coordinator only).
 
 ## TDD evidence (red@ → gates@)
 
-- `red@e61efe6533cf6b489befc83fbcfa6231df7f25e7`: CP4 5-file gate RED — 7 pytest
+- `red@91f8502d656913682dcf1d42d818f69d64d09389`: CP4 5-file gate RED — 7 pytest
   failures (eval missing, spans missing, feedback 501, export/retention missing) +
   3 e2e failures (login-form absent). Full output in `gates-checkpoint-4.log`.
-- `gates@31bb7ba282bd14f9345442347aa368a373e5465d` (ancestor chain e61efe6 → 6a8d9b3 →
-  9b858a3 → 6f2fa4f → b18ef58 → 5c594f3 → 31bb7ba):
+- `gates@c4f851266ebd907ecfc8876222077e99b27f801d` (ancestor chain 91f8502 → ebf2d08 →
+  1f1b32e → 9dbc70e → 7c3dbf9 → dedfd18 → c4f8512):
   1. CP4 gate (test_eval + test_tracing + test_feedback + test_analytics + chat.e2e.ts):
      **7 pytest + 3 e2e passed, EXIT=0**.
   2. Full serial `sh tests/run-locked.sh`: 47 pytest + 3 e2e passed, 9 failed —
@@ -45,7 +45,7 @@ Task checkboxes and the checkpoint box are NOT marked (Coordinator only).
      god_function/empty_except-with-justification in pipeline, phantom_import on
      taxdome_qa from eval/ — the tool does not see the installed package; no BLOCK).
   Last gates@ entries all EXIT=0. No source/config committed after the gates run
-  (gitleaks allowlist for this log was committed BEFORE, at 6a8d9b3).
+  (gitleaks allowlist for this log was committed BEFORE, at ebf2d08).
 
 ## Genuine eval metrics (live Workers AI via env token, NEVER fabricated)
 
@@ -104,7 +104,7 @@ removed, feedback implemented), C7 (utcnow → UTC). New named cut: `thumbs_down
 logged but not a D1 column (0001 schema scaffold-owned, locked harness builds from 0001;
 0002 migration deferred to task 13) — row added to known-debt.
 
-## Files changed (commits 6a8d9b3..31bb7ba)
+## Files changed (commits ebf2d08..c4f8512)
 
 - `eval/` (new): run.py, judge.py, metrics.py, export_events.py, gold/questions.jsonl,
   gold/calibration.jsonl, gold/spot-check.json, tests/

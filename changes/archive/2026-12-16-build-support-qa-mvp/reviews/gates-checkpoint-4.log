@@ -1,4 +1,4 @@
-red@e61efe6533cf6b489befc83fbcfa6231df7f25e7: sh tests/run-locked.sh tests/cli/test_eval.py tests/backend/test_tracing.py tests/backend/test_feedback.py tests/backend/test_analytics.py web/e2e/chat.e2e.ts
+red@91f8502d656913682dcf1d42d818f69d64d09389: sh tests/run-locked.sh tests/cli/test_eval.py tests/backend/test_tracing.py tests/backend/test_feedback.py tests/backend/test_analytics.py web/e2e/chat.e2e.ts
 FFFFFFF                                                                  [100%]
 =================================== FAILURES ===================================
 _______________________ test_r9_s1_gold_set_composition ________________________
@@ -271,7 +271,7 @@ Running 3 tests using 1 worker
     e2e/chat.e2e.ts:37:1 › [R8.S3] login sends Bearer; a 401 returns to the login form ─────────────
 EXIT=1
 
-gates@31bb7ba282bd14f9345442347aa368a373e5465d: sh tests/run-locked.sh tests/cli/test_eval.py tests/backend/test_tracing.py tests/backend/test_feedback.py tests/backend/test_analytics.py web/e2e/chat.e2e.ts
+gates@c4f851266ebd907ecfc8876222077e99b27f801d: sh tests/run-locked.sh tests/cli/test_eval.py tests/backend/test_tracing.py tests/backend/test_feedback.py tests/backend/test_analytics.py web/e2e/chat.e2e.ts
 .......                                                                  [100%]
 =============================== warnings summary ===============================
 backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
@@ -290,7 +290,7 @@ Running 3 tests using 1 worker
   3 passed (1.9s)
 EXIT=0
 
-gates@31bb7ba282bd14f9345442347aa368a373e5465d: sh tests/run-locked.sh
+gates@c4f851266ebd907ecfc8876222077e99b27f801d: sh tests/run-locked.sh
 ...............................................FFFFFFFFF                 [100%]
 =================================== FAILURES ===================================
 ________________________ test_r2_s2_nightly_ci_refresh _________________________
@@ -522,7 +522,7 @@ Running 3 tests using 1 worker
 EXIT=1
 # full serial: 9 failures ALL in tests/cli/test_platform.py (CP5, tasks 13-14 deploy/docs - expected RED at CP4); CP1-4 = 47 pytest + 3 e2e GREEN
 
-gates@31bb7ba282bd14f9345442347aa368a373e5465d: sh tests/run-locked.sh tests/cli/test_ingest.py tests/cli/test_eval.py tests/backend/test_auth.py tests/backend/test_sanitize.py tests/backend/test_sessions.py tests/backend/test_pipeline.py tests/backend/test_guardian.py tests/backend/test_breaker.py tests/backend/test_guardrails.py tests/backend/test_limits.py tests/backend/test_tracing.py tests/backend/test_feedback.py tests/backend/test_analytics.py web/e2e/chat.e2e.ts
+gates@c4f851266ebd907ecfc8876222077e99b27f801d: sh tests/run-locked.sh tests/cli/test_ingest.py tests/cli/test_eval.py tests/backend/test_auth.py tests/backend/test_sanitize.py tests/backend/test_sessions.py tests/backend/test_pipeline.py tests/backend/test_guardian.py tests/backend/test_breaker.py tests/backend/test_guardrails.py tests/backend/test_limits.py tests/backend/test_tracing.py tests/backend/test_feedback.py tests/backend/test_analytics.py web/e2e/chat.e2e.ts
 ...............................................                          [100%]
 =============================== warnings summary ===============================
 backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
@@ -541,7 +541,7 @@ Running 3 tests using 1 worker
   3 passed (2.3s)
 EXIT=0
 
-gates@31bb7ba282bd14f9345442347aa368a373e5465d: bash scripts/gates.sh
+gates@c4f851266ebd907ecfc8876222077e99b27f801d: bash scripts/gates.sh
 == gate: ruff ==
 All checks passed!
 == gate: mypy ==
@@ -642,7 +642,7 @@ negative smoke ok: hadolint (exit 1)
 gate suite ok: 11 gates + negative smokes in 11s (<60s)
 EXIT=0
 
-gates@31bb7ba282bd14f9345442347aa368a373e5465d: anti-slop .
+gates@c4f851266ebd907ecfc8876222077e99b27f801d: anti-slop .
 == anti-slop JS/TS: eslint-plugin-slop (recent-changes) ==
 
 /workspace/taxdome-help-qa/web/src/Login.tsx

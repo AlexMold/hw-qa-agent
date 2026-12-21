@@ -22,7 +22,7 @@ Acceptance: R2.S1, R2.S2, R3.S2 pass · Verify: `bash scripts/gates.sh && bash s
 ## Fix cycle 1 (Checkpoint 1)
 
 ### Fix C15 (cycle 1)
-- [x] F1/C15 BLOCK: cost REAL float drift in 0001_init.sql → INTEGER micro-USD (D024) + backend/tests/test_schema_cost.py (RED/GREEN). Fix commit 54da3f9. Adversarial recheck (cycle2, --base cycle1) verdict PASS. Optional F2/F3/F4/F5 → docs/known-debt.md (not fixed in loop).
+- [x] F1/C15 BLOCK: cost REAL float drift in 0001_init.sql → INTEGER micro-USD (D024) + backend/tests/test_schema_cost.py (RED/GREEN). Fix commit 1fee793. Adversarial recheck (cycle2, --base cycle1) verdict PASS. Optional F2/F3/F4/F5 → docs/known-debt.md (not fixed in loop).
 
 ## Testing Strategy
 Structural checks only (no product behavior): pytest smoke (app boots, /health 200, four product routes 501), vitest smoke (App renders), gate exit codes incl. one negative smoke per gate (inject lint/type/coupling/secret violation → exit 1 → revert), import-linter backend layer contract against real stub modules, dependency-cruiser web isolation, openapi-drift (snapshot + schema.ts), gates.sh <60 s timing. The stub app booting with enumerated routes is the precondition for the MVP /tests RED validity (501, not 404). No load test here (NFR load is the MVP change).

@@ -1,4 +1,4 @@
-gates@511c4c6: ship full gate suite + anti-slop --prove (scaffold-support-qa, lite)
+gates@ee71ec8: ship full gate suite + anti-slop --prove (scaffold-support-qa, lite)
 
 ```
 $ bash scripts/gates.sh

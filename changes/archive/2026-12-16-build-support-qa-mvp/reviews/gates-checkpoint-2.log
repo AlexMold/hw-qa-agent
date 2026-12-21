@@ -1,4 +1,4 @@
-red@5618eca056ead4df019618a600b08238df4f4da5: sh tests/run-locked.sh tests/backend/test_sanitize.py tests/backend/test_sessions.py tests/backend/test_pipeline.py
+red@acad778c3925d657be9936660d4f7abd437ad7a5: sh tests/run-locked.sh tests/backend/test_sanitize.py tests/backend/test_sessions.py tests/backend/test_pipeline.py
 FFFFFFFFFFFFFFFFF                                                        [100%]
 =================================== FAILURES ===================================
 ________________ test_r5_s4_pii_redacted_before_llm_and_storage ________________
@@ -541,7 +541,7 @@ FAILED tests/backend/test_pipeline.py::test_r5_s6_store_failure_after_done_best_
 17 failed, 1 warning in 8.69s
 EXIT=1
 
-gates@fd00876d71c01e748e9c656f70e5e3c245dbaf48: sh tests/run-locked.sh tests/backend/test_sanitize.py tests/backend/test_sessions.py tests/backend/test_pipeline.py
+gates@861a4b3f373df5c1790eb864c8f2ae1d00c8821f: sh tests/run-locked.sh tests/backend/test_sanitize.py tests/backend/test_sessions.py tests/backend/test_pipeline.py
 .................                                                        [100%]
 =============================== warnings summary ===============================
 backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
@@ -552,7 +552,7 @@ backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
 17 passed, 1 warning in 9.19s
 EXIT=0
 
-gates@fd00876d71c01e748e9c656f70e5e3c245dbaf48: sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py tests/backend/test_sanitize.py tests/backend/test_sessions.py tests/backend/test_pipeline.py
+gates@861a4b3f373df5c1790eb864c8f2ae1d00c8821f: sh tests/run-locked.sh tests/cli/test_ingest.py tests/backend/test_auth.py tests/backend/test_sanitize.py tests/backend/test_sessions.py tests/backend/test_pipeline.py
 ...........................                                              [100%]
 =============================== warnings summary ===============================
 backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
@@ -563,7 +563,7 @@ backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
 27 passed, 1 warning in 12.66s
 EXIT=0
 
-gates@fd00876d71c01e748e9c656f70e5e3c245dbaf48: bash scripts/gates.sh
+gates@861a4b3f373df5c1790eb864c8f2ae1d00c8821f: bash scripts/gates.sh
 == gate: ruff ==
 All checks passed!
 == gate: mypy ==
@@ -658,7 +658,7 @@ negative smoke ok: hadolint (exit 1)
 gate suite ok: 11 gates + negative smokes in 9s (<60s)
 EXIT=0
 
-gates@fd00876d71c01e748e9c656f70e5e3c245dbaf48: anti-slop .
+gates@861a4b3f373df5c1790eb864c8f2ae1d00c8821f: anti-slop .
 == anti-slop JS/TS: eslint-plugin-slop (recent-changes) ==
 == anti-slop Python: ai-slop-detector 3.23.0 ==
 {"file":"backend/src/taxdome_qa/api/__init__.py","deficit_score":0.0,"issues":[],"semantic":0}

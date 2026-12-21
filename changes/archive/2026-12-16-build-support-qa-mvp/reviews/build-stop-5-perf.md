@@ -92,7 +92,7 @@ maximum affordable instance still misses the latency budgets.
 
 **1 failed, 8 passed** (EXIT=1). `bash scripts/gates.sh` → **GATES_EXIT=0** (11
 gates + negative smokes in 13 s). Gate log appended under
-`gates@1ad8080dca2bad423fa5bd1456e7b1f3e3a6df2a:` at line start.
+`gates@3715989c93d081cfb5f8d5ca0b7d08468fedefad:` at line start.
 
 ## Remaining gap (honest) and what would actually close it
 
@@ -115,7 +115,7 @@ standard-3's 24.1 s, retrieve 352 vs 460; within the $75 cap). It is the account
 maximum and the honest best-effort state. The Coordinator escalates the R5.S5
 gap to the user.
 
-## Files changed (committed 1ad8080, explicit paths)
+## Files changed (committed 3715989, explicit paths)
 
 - `deploy/worker.ts` — INSTANCE standard-3 → standard-4 (account-max).
 - `scripts/cost_estimate.py` — standard-4 specs (4 vCPU / 12 GiB / 20 GB), $40.89/mo.
