@@ -19,7 +19,11 @@
     "ttft_first_chat_after_cold_ms": 2439.1,
     "keep_warm_crons": [],
     "tail_cold_sample": "GET https://taxdome-help-qa.alex-gribcov-engineer.workers.dev/health - Ok @ 12/16/2026, 6:26:41 AM",
-    "inactivity_timeout_ms": 600000
+    "inactivity_timeout_ms": 600000,
+    "standard_1_cold_start_curl_seconds": 10.06,
+    "standard_1_cf_started_to_running_seconds": 5.74,
+    "standard_1_measured_at": "2026-12-24T10:58:03Z",
+    "standard_1_note": "Measured on the deployed standard-1 container after D027 removed keep-warm and D028 downgraded the instance: GET /health total_time 10.06s (curl), Containers API started_at 10:58:06.288Z -> status running 10:58:12.03Z; configuration {vcpu:0.5, memory:4096, disk:8000}. <=60s NFR holds."
   },
   "captured_at": "2026-12-16T06:26:43Z"
 }
