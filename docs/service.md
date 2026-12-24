@@ -19,7 +19,7 @@ Cloudflare Worker (deploy/worker.ts)
    |                                    |-- Workers AI REST: chat + embeddings
    |                                    └── D1 REST: sessions/turns/traces/spans/
    |                                                  feedback/query_events
-   └── scheduled: keep-warm /health ping (business hours) + nightly retention DELETE
+   └── scheduled: nightly 30-day retention DELETE (03:15 UTC)
 ```
 
 - **One container instance** (a single named Durable Object) keeps the
@@ -30,9 +30,10 @@ Cloudflare Worker (deploy/worker.ts)
 - **Index baked into the image**: the Docker build runs
   `python -m ingest --source=snapshot`, rebuilding FTS5 + vectors from the
   committed corpus and embeddings cache — offline, deterministic.
-- **Keep-warm**: cron pings `/health` Mon–Fri 08:00–20:00 UTC every 5 min plus
-  a 07:55 pre-warm; the container idle timeout is 10 min, so it scales to zero
-  outside business hours. A 03:15 UTC cron runs the 30-day retention DELETE.
+- **On-demand container**: no keep-warm crons (D027); the idle timeout is
+  10 min, so the container scales to zero after a visit and the next request
+  pays the cold start (~1.6–9 s). A 03:15 UTC cron runs the 30-day retention
+  DELETE.
 
 ## API surface
 

@@ -134,7 +134,8 @@ They are written only from real observations — never estimated:
   03:00 schedule run): run id, trigger, elapsed ≤15 min, exit 0, steps
   `["rebuild", "wrangler deploy"]`.
 - `cold-start.json` — sleep→/health-200 seconds (≤60) from `wrangler tail` or
-  the dashboard, keep-warm cron confirmation, warm TTFT (≤2 s).
+  the dashboard, no keep-warm crons (only the 03:15 retention cron, D027),
+  warm TTFT (≤2 s).
 - `latency-warm.json` — k6 against the warm URL:
   `k6 run -e BASE_URL=https://<url> -e TOKEN=<jwt> scripts/load.js`
   (ramp ≤2 rps, 20 concurrent streams, over-limit burst → 429 + Retry-After);

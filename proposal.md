@@ -61,8 +61,8 @@ analytics export, and 30-day retention.
 | Load | ≤1,000 queries/day; ≤20 in-flight; ≤2 rps bursts → 429 | local locked tests + k6 `scripts/load.js` against the deployed URL |
 | Latency (warm) | retrieval p95 ≤300 ms; first token ≤2 s; answer p95 ≤10 s | k6 + per-turn spans on the deployed service (`docs/evidence/latency-warm.json`) |
 | Cold start | /health 200 within 60 s of sleep | CF dashboard / `wrangler tail` timestamps (`docs/evidence/cold-start.json`); local image boots in ~1 s |
-| Availability | keep-warm Mon–Fri 08:00–20:00 UTC + 07:55 pre-warm; scale to zero outside | cron triggers in `deploy/wrangler.jsonc` + scheduled handler |
-| Cost | ≤$75/month at 1,000 queries/day | `scripts/cost_estimate.py` → **$17.63** (Workers Paid $5 + container $11.13 + Workers AI $1.50 + D1 $0) |
+| Availability | on-demand container: scale to zero after 10 min idle, cold start ~1.6–9 s (≤60 s) | `deploy/wrangler.jsonc` has only the 03:15 retention cron (D027); `docs/evidence/cold-start.json` |
+| Cost | ≤$75/month at 1,000 queries/day | `scripts/cost_estimate.py` → **$40.89** (Workers Paid $5 + container $34.39 + Workers AI $1.50 + D1 $0); idle demo cost removed by D027 |
 | Freshness | nightly 03:00 UTC rebuild + redeploy ≤15 min; staleness ≤24 h | `.github/workflows/nightly.yml` + run evidence |
 | Privacy | native Workers AI ZDR/no-training; PII sanitized before egress | architecture (D015) + sanitizer tests |
 | Retention | 30-day DELETE on all six tables | nightly Worker cron + local evidence `docs/evidence/retention.json` |
@@ -113,8 +113,8 @@ Account/key/billing ownership after handoff is out of scope for the test task.
 **Risk:** free-plan model quality drifts → eval gates catch it; the
 quality-switch path is tested and documented. **Risk:** the live crawl hits the
 Cloudflare bot challenge → snapshot fallback keeps the index rebuildable and
-alerts (recorded evidence). **Risk:** cold container blows the TTFT budget →
-keep-warm cron + pre-warm; measured post-deploy. **Risk:** heuristic guards
+alerts (recorded evidence). **Risk:** cold container adds ~1.6–9 s to the first
+request after idle (≤60 s NFR met; warm-latency gap is D025/D026). **Risk:** heuristic guards
 miss novel phrasings → named limits with labelled differential tests, not
 silent confidence. **Risk:** spend under-count during a D1 outage → bounded
 staleness is a named limit; the cap is a budget guard, not billing.

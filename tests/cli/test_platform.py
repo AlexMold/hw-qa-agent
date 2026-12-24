@@ -61,22 +61,24 @@ def test_r5_s5_warm_latency_budget() -> None:
     assert ev["total_p95_ms"] <= 10000
 
 
-def test_r6_s2_cold_start_and_keep_warm() -> None:
-    """[R6.S2] cold start /health 200 within 60 s; business-hours keep-warm cron.
+def test_r6_s2_cold_start_on_demand() -> None:
+    """[R6.S2] cold start /health 200 within 60 s; the container wakes on demand.
 
-    Evidence contract (docs/evidence/cold-start.json):
+    D027 (2026-12-24) removed the keep-warm/pre-warm crons: the container scales
+    to zero after 10 min idle and the next request pays the cold start. Only the
+    03:15 retention cron remains. Evidence contract (docs/evidence/cold-start.json):
     {sleep_to_ready_seconds: <=60, source: "wrangler tail"|"dashboard",
-     keep_warm_cron: true, business_hours: "Mon-Fri 08:00-20:00 UTC",
-     ttft_warm_seconds: <=2}
+     keep_warm_cron: false, ttft_warm_seconds: <=2}
     """
     wrangler = (REPO / "deploy" / "wrangler.jsonc").read_text()
     wrangler = re.sub(r"//.*", "", wrangler)
     config = json.loads(wrangler)
-    assert config.get("crons"), "keep-warm cron triggers missing in wrangler.jsonc"
+    assert config.get("crons") == ["15 3 * * *"], "only the retention cron may remain (D027)"
+    assert config.get("triggers", {}).get("crons") == ["15 3 * * *"], "triggers.crons mismatch"
     ev = _evidence("cold-start.json")
     assert ev["sleep_to_ready_seconds"] <= 60
     assert ev["source"] in ("wrangler tail", "dashboard")
-    assert ev["keep_warm_cron"] is True
+    assert ev["keep_warm_cron"] is False
     assert ev["ttft_warm_seconds"] <= 2
 
 

@@ -1,7 +1,8 @@
 // Worker entry (task 13, D013): routes /api/* + /health to the FastAPI container,
 // everything else to Workers Static Assets (the built web UI). The scheduled
-// handler keeps the container warm during business hours (R6.S2) and runs the
-// nightly 30-day retention DELETE (R7.S3, deploy/retention-cron.ts).
+// handler runs the nightly 30-day retention DELETE (R7.S3, deploy/retention-cron.ts).
+// The keep-warm crons were removed (D027): the container wakes on demand and
+// scales to zero after 10 min idle (R6.S2 cold start).
 //
 // Container lifecycle uses the Durable Object Container API (the `default`
 // scheduling policy is deprecated): one named DO ("singleton") owns one
@@ -36,10 +37,9 @@ const PORT = 8000;
 // Instance size is chosen at start() (durable_object policy): a running
 // container keeps its startup size until it sleeps (10-min idle timeout).
 const INSTANCE = "standard-4"; // 4 vCPU / 12 GiB / 20 GB: largest predefined size (R5.S5 perf attempt)
-// Keep-warm cron pings every 5 min in business hours; 10 min idle timeout keeps
-// the instance warm between pings and scales to zero outside hours (R6.S2).
+// After 10 min without a request the instance scales to zero; the next request
+// starts it again and pays the cold start (R6.S2, D027).
 const INACTIVITY_TIMEOUT_MS = 10 * 60 * 1000;
-const RETENTION_CRON = "15 3 * * *";
 
 export class QaContainer extends DurableObject<Env> {
   private starting: Promise<void> | undefined;
@@ -74,7 +74,7 @@ export class QaContainer extends DurableObject<Env> {
     const container = this.ctx.container!;
     // Roll out instance-size changes: with the durable_object policy a running
     // container keeps its startup size, so restart it when the desired size
-    // changes (otherwise a size bump never applies during keep-warm hours).
+    // changes (a running container keeps its startup size).
     if (container.running) {
       const started = await this.ctx.storage.get<string>("instance");
       if (started !== INSTANCE) {
@@ -130,16 +130,7 @@ export default {
   },
 
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-    if (event.cron === RETENTION_CRON) {
-      await retention.scheduled(event, env, ctx);
-      return;
-    }
-    // Keep-warm / 07:55 pre-warm: a /health request starts the container if it
-    // slept and resets the idle timeout (R6.S2 business-hours warmth).
-    const res = await env.QA_CONTAINER.getByName("singleton").fetch(
-      new Request("http://container/health"),
-    );
-    await res.body?.cancel();
-    console.log(JSON.stringify({ event: "keep_warm", cron: event.cron, status: res.status }));
+    // Only the retention cron is deployed (D027); keep-warm crons are gone.
+    await retention.scheduled(event, env, ctx);
   },
 } satisfies ExportedHandler<Env>;

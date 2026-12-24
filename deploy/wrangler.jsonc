@@ -7,8 +7,9 @@
   "name": "taxdome-help-qa",
   "main": "worker.ts",
   // Top-level crons mirrors triggers.crons (the deployed schedules). The locked
-  // R6.S2 test reads config.crons; wrangler deploys from triggers.crons below.
-  "crons": ["55 7 * * 1-5", "*/5 8-19 * * 1-5", "0 20 * * 1-5", "15 3 * * *"],
+  // R6.S2 test reads config.crons: only the nightly retention cron remains
+  // (D027 removed the keep-warm/pre-warm crons; the container wakes on demand).
+  "crons": ["15 3 * * *"],
   "compatibility_date": "2026-12-15",
   "observability": {
     "enabled": true
@@ -61,11 +62,11 @@
     "CHAT_MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "CHAT_FALLBACK_MODEL": "@cf/zai-org/glm-4.7-flash"
   },
-  // Keep-warm + pre-warm (R6.S2): Mon-Fri 08:00-20:00 UTC every 5 min, 07:55
-  // pre-warm before the business window; outside hours the container scales to
-  // zero. 03:15 UTC nightly retention DELETE (R7.S3), after the 03:00 index
-  // refresh redeploy. The scheduled handler dispatches on the cron string.
+  // Only the 03:15 UTC nightly retention DELETE (R7.S3), after the 03:00 index
+  // refresh redeploy. The keep-warm/pre-warm crons were removed (D027,
+  // 2026-12-24): the container stays at zero outside real traffic and the first
+  // request after the 10-min idle timeout pays the cold start (R6.S2).
   "triggers": {
-    "crons": ["55 7 * * 1-5", "*/5 8-19 * * 1-5", "0 20 * * 1-5", "15 3 * * *"]
+    "crons": ["15 3 * * *"]
   }
 }

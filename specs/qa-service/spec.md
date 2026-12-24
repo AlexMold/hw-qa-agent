@@ -69,9 +69,9 @@ The service SHALL enforce concurrency/rate limits and meet the availability wind
 - **IF** in-flight requests exceed 20 or the global token bucket (2 rps, burst capacity 20) is exhausted
 - **THEN** the API returns 429 with Retry-After; a k6 ramp at ≤2 rps holds 20 concurrent SSE streams stable.
 
-#### Scenario: Cold start and keep-warm
-- **WHEN** a container instance starts from sleep, and during Mon–Fri 08:00–20:00 UTC
-- **THEN** /health returns 200 within 60 s of a cold start (measured from the CF dashboard/wrangler tail sleep→ready timestamp), and a cron keeps the instance warm during business hours (TTFT ≤ 2 s); outside hours it scales to zero.
+#### Scenario: Cold start on demand
+- **WHEN** a container instance starts from sleep (the container scales to zero after 10 min idle; keep-warm crons were removed by D027)
+- **THEN** /health returns 200 within 60 s of a cold start (measured from the CF dashboard/wrangler tail sleep→ready timestamp), and a warmed instance answers with TTFT ≤ 2 s; the first request after idle pays the cold start.
 
 ### Requirement: Tracing, feedback and analytics
 Every turn SHALL produce a per-agent/session trace; feedback and analytics SHALL be durable, sanitized and exportable with 30-day retention.

@@ -55,9 +55,9 @@ full document (earlier tasks' A7 notes live on their `tasks.md` lines until then
   dashboard/wrangler tail sleep→ready timestamps, and retrieval/ttft/total p95
   (R6.S2, R5.S5) lock at **Checkpoint 13-14 (tasks 13-14)**. No deploy exists at
   CP3, so no deployed measurement was attempted; k6 is not installed in the CP3
-  environment. The keep-warm/pre-warm cron wiring is in `deploy/wrangler.jsonc`
-  (Mon–Fri 07:55 pre-warm + every 5 min 08:00–20:00 UTC); the scheduled handler
-  that pings `/health` lands with task 13.
+  environment. The keep-warm/pre-warm cron wiring landed in task 13 and was
+  removed on 2026-12-24 (D027): only the 03:15 retention cron stays, so the
+  container wakes on demand and pays the cold start after 10 min idle.
 - **Cold start**: slim image + index load at boot (best-effort preload; lazy
   load on first search if the index is absent). The ≤60 s number is a design
   budget until the CF-observed measurement at Checkpoint 13-14.

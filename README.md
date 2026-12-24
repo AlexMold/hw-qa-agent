@@ -188,20 +188,14 @@ All times **UTC**. Defined in `deploy/wrangler.jsonc` (container) and
 |---|---|---|
 | `0 3 * * *` (03:00 daily) | **nightly index refresh** | re-crawl (best-effort) → snapshot fallback → redeploy. GitHub Actions, ≤15 min. |
 | `15 3 * * *` (03:15 daily) | **retention** | DELETE rows older than 30 days (all six tables, FK-safe). |
-| `55 7 * * 1-5` (07:55 Mon–Fri) | **pre-warm** | wake the container before business hours. |
-| `*/5 8-19 * * 1-5` (every 5 min, 08:00–19:55 Mon–Fri) | **keep-warm** | ping `/health` so the container stays hot. |
-| `0 20 * * 1-5` (20:00 Mon–Fri) | **end-of-day warm** | last warm ping of the business day. |
 
-<details>
-<summary><b>Why keep-warm? (cold start & scale-to-zero)</b></summary>
-
-The container **scales to zero** after ~10 min idle (you pay only for awake
-time). The first request after idle is a **cold start** (~5–9 s while the
-container provisions; the index is already baked in, so it's fast). During
-business hours the keep-warm cron pings `/health` every 5 min to keep it hot, so
-real users get warm latency (first token < 1 s). Outside business hours it sleeps
-and costs nothing.
-</details>
+There are **no container-waking crons** (D027, 2026-12-24): the container
+**scales to zero** after ~10 min idle and the first request after idle is a
+**cold start** (~1.6–9 s while the container provisions; the index is already
+baked in, so it's fast). Once warm, first token is < 1 s. Keep-warm was removed
+after the Cloudflare bill showed 96% of metered spend was idle container memory;
+scale-to-zero pays only for real visitor time (~$0.019 per 10-min visit on
+`standard-4`).
 
 ---
 

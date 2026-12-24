@@ -17,8 +17,9 @@ Pricing sources:
 
 Named assumptions (verifiable against the deployed usage dashboard):
 - A1: 1,000 queries/day x 30 days = 30,000 queries/mo (the requirement volume).
-- A2: container awake ~300 h/mo: keep-warm Mon-Fri 08:00-20:00 UTC (~264 h)
-  + pre-warm + off-hours on-demand traffic. standard-4 = 4 vCPU / 12 GiB / 20 GB
+- A2: container awake ~300 h/mo at sustained 1,000 queries/day: busy
+  business-hour traffic keeps it awake (~264 h; keep-warm crons were removed by
+  D027) + off-hours on-demand traffic. standard-4 = 4 vCPU / 12 GiB / 20 GB
   (largest predefined size; standard-1/2 saturated container CPU at 20 SSE
   streams, standard-3 exposed an upstream Workers AI bottleneck, R5.S5).
 - A3: ~0.5 s local CPU per query (sanitize + FTS5 + cosine + SSE); generation
