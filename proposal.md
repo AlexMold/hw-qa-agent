@@ -62,7 +62,7 @@ analytics export, and 30-day retention.
 | Latency (warm) | retrieval p95 ≤300 ms; first token ≤2 s; answer p95 ≤10 s | k6 + per-turn spans on the deployed service (`docs/evidence/latency-warm.json`) |
 | Cold start | /health 200 within 60 s of sleep | CF dashboard / `wrangler tail` timestamps (`docs/evidence/cold-start.json`); local image boots in ~1 s |
 | Availability | on-demand container: scale to zero after 10 min idle, cold start ~1.6–9 s (≤60 s) | `deploy/wrangler.jsonc` has only the 03:15 retention cron (D027); `docs/evidence/cold-start.json` |
-| Cost | ≤$75/month at 1,000 queries/day | `scripts/cost_estimate.py` → **$40.89** (Workers Paid $5 + container $34.39 + Workers AI $1.50 + D1 $0); idle demo cost removed by D027 |
+| Cost | ≤$75/month at 1,000 queries/day | `scripts/cost_estimate.py` → **$17.63** (Workers Paid $5 + container $11.13 + Workers AI $1.50 + D1 $0); standard-1 instance (D028), idle demo cost removed by D027 |
 | Freshness | nightly 03:00 UTC rebuild + redeploy ≤15 min; staleness ≤24 h | `.github/workflows/nightly.yml` + run evidence |
 | Privacy | native Workers AI ZDR/no-training; PII sanitized before egress | architecture (D015) + sanitizer tests |
 | Retention | 30-day DELETE on all six tables | nightly Worker cron + local evidence `docs/evidence/retention.json` |

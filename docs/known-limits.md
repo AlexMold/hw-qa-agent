@@ -76,13 +76,15 @@ full document (earlier tasks' A7 notes live on their `tasks.md` lines until then
   in-flight limits are per-process, so one instance keeps them global. Cut:
   no horizontal scale; a multi-instance deployment needs a shared limiter
   (production gap below).
-- **standard-4 instance** (4 vCPU / 12 GiB / 20 GB): the account-maximum
-  container size (Cloudflare limits vCPU/instance=4, memory=12 GiB, disk=20 GB;
-  custom instances cannot exceed it). Chosen after standard-1/2 saturated
-  container CPU at 20 SSE streams and standard-3 exposed an upstream Workers AI
-  bottleneck. Cost assumptions are named in `scripts/cost_estimate.py` (awake
-  hours, CPU/query, embed tokens, eval cadence), checkable against the usage
-  dashboard ($40.89/mo at 1000 queries/day, within the $75 cap).
+- **Instance size: standard-1** (0.5 vCPU / 4 GiB / 8 GB) since D028
+  (2026-12-24). standard-4 (4 vCPU / 12 GiB / 20 GB, the account maximum) was
+  used only for the R5.S5 perf attempt: it still missed the latency budgets
+  (upstream Workers AI bound, D025) while costing ~3x more (R5.S5 evidence in
+  `docs/evidence/latency-warm.json` was measured on standard-4 as the
+  strongest case; standard-1 was 11.29 s total p95 at 2 rps / 20 streams).
+  Cost assumptions are named in `scripts/cost_estimate.py` (awake hours,
+  CPU/query, embed tokens, eval cadence), checkable against the usage
+  dashboard ($17.63/mo at 1000 queries/day, within the $75 cap).
 - **Secrets fixed at container start**: a rotated secret applies on the next
   container start (redeploy or sleep→wake), not to a running instance.
 - **Deployed NFR evidence is post-deploy**: cold start, warm latency, nightly

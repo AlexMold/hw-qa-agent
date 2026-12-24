@@ -12,6 +12,8 @@ would invalidate the locked quality evidence.
 
 ## Decision
 
+Note (2026-12-24, D028): the deployed instance is standard-1 again (0.5 vCPU / 4 GiB / 8 GB); the standard-1 run below also missed the budgets (total p95 11293 ms), so this gap stands.
+
 Measured on the live service across container sizes standard-1 (0.5 vCPU),
 standard-2 (1 vCPU), standard-3 (2 vCPU) and standard-4 (4 vCPU, the account
 maximum). On standard-4 at 2 rps the budgets are **not met**: retrieval p95

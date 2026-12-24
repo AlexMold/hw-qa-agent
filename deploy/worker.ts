@@ -36,7 +36,7 @@ interface ScheduledEvent {
 const PORT = 8000;
 // Instance size is chosen at start() (durable_object policy): a running
 // container keeps its startup size until it sleeps (10-min idle timeout).
-const INSTANCE = "standard-4"; // 4 vCPU / 12 GiB / 20 GB: largest predefined size (R5.S5 perf attempt)
+const INSTANCE = "standard-1"; // 0.5 vCPU / 4 GiB / 8 GB: cheapest size that fits (D028; standard-4 was only the R5.S5 attempt)
 // After 10 min without a request the instance scales to zero; the next request
 // starts it again and pays the cold start (R6.S2, D027).
 const INACTIVITY_TIMEOUT_MS = 10 * 60 * 1000;

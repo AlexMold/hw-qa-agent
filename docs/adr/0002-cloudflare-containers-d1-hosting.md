@@ -1,7 +1,7 @@
 # 0002. Cloudflare Containers + D1 hosting
 
 Date: 2026-12-16
-Amended: 2026-12-24 (D027) — keep-warm/pre-warm crons removed; container wakes on demand.
+Amended: 2026-12-24 (D027) — keep-warm/pre-warm crons removed; container wakes on demand. Amended: 2026-12-24 (D028) — instance standard-4 → standard-1.
 
 ## Context
 

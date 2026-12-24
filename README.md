@@ -195,7 +195,7 @@ There are **no container-waking crons** (D027, 2026-12-24): the container
 baked in, so it's fast). Once warm, first token is < 1 s. Keep-warm was removed
 after the Cloudflare bill showed 96% of metered spend was idle container memory;
 scale-to-zero pays only for real visitor time (~$0.019 per 10-min visit on
-`standard-4`).
+`standard-1`).
 
 ---
 
