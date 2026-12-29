@@ -136,7 +136,7 @@ Prereq: `wrangler login` (OAuth). Token scopes: Workers Scripts:Edit +
 Workers AI:Edit + D1:Edit.
 
 1. GitHub repo secrets: `CF_API_TOKEN` (deploy scope), `CF_ACCOUNT_ID` =
-   `24c0c5d2ecde8cde81184fb7c97bc42a`, `JWT_SECRET` (random ≥32),
+   `<masked>`, `JWT_SECRET` (random ≥32),
    `DEMO_PASSWORD`.
 2. `npx wrangler d1 create taxdome-help-qa` → fill the printed database_id
    into BOTH placeholders in deploy/wrangler.jsonc:

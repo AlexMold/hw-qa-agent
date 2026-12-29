@@ -18,7 +18,7 @@ The ingestion script SHALL rebuild the corpus in two modes — live (Playwright 
 - **THEN** ingest exits non-zero with a diagnostic, does NOT overwrite the committed snapshot, and CI falls back to snapshot mode with an alert.
 
 ### Requirement: Index anomaly guard and nightly refresh
-The index SHALL refuse a degraded rebuild and refresh nightly by CI redeploy.
+The index SHALL refuse a degraded rebuild and refresh nightly by CI redeploy (nightly CI schedule removed 2026-12-29, D029 post-review decommission; the refresh mechanism is intact and re-arms with the workflow schedule trigger).
 
 #### Scenario: Anomaly guard refuses bad swap
 - **IF** a rebuild parses fewer non-empty articles than 90% of the previous manifest

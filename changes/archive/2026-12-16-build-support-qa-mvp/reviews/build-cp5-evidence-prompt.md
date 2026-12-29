@@ -4,11 +4,11 @@ DEPLOY FACTS (already done, record them):
 - Public URL: https://taxdome-help-qa.alex-gribcov-engineer.workers.dev
 - Two idempotent deploys via `bash scripts/deploy.sh`, BOTH exit 0 (deploy 1 version 3798d2e1-9e0c-4292-a459-b8218cd757a8, deploy 2 version 9cf6cdfe-0a80-4a70-9237-8f3a7e0c1ed5). Clean checkout (deploy.sh builds UI + wrangler deploy, no manual UI steps).
 - Live /health → HTTP 200 {"status":"ok"} (first cold request 9.2 s). Live POST /api/auth/login wrong password → HTTP 401 {"error":"unauthorized"}.
-- D1 database taxdome-help-qa id bda8ea63-ce1a-43ee-8f03-a5a6c22e5816 (EEUR), migrations 0001 applied --remote. Runtime secrets set: JWT_SECRET, DEMO_PASSWORD, CF_API_TOKEN.
+- D1 database taxdome-help-qa id <masked> (EEUR), migrations 0001 applied --remote. Runtime secrets set: JWT_SECRET, DEMO_PASSWORD, CF_API_TOKEN.
 - DEMO_PASSWORD = <redacted - D009: delivered to reviewers by email, never in the repo; bound at runtime> (login: POST /api/auth/login {password, agent_name} → {token, expires_at}).
 - crons in deploy/wrangler.jsonc: 55 7 * * 1-5 (pre-warm), */5 8-19 * * 1-5 (keep-warm), 0 20 * * 1-5, 15 3 * * * (retention). Business hours Mon-Fri 08:00-20:00 UTC.
 
-CREDENTIALS (binding): env CF_API_TOKEN / CLOUDFLARE_API_TOKEN + CF_ACCOUNT_ID / CLOUDFLARE_ACCOUNT_ID (source the local environment file; account 24c0c5d2ecde8cde81184fb7c97bc42a). The token NOW has Workers Containers + Workers AI + D1 + Workers Scripts scope. You MAY run wrangler deploy/tail/d1 with it. The wrangler OAuth config is BLOCKED (policy) — do NOT read it / use OAuth; use the env token. `gh` is authenticated (AlexMold keyring) for GitHub Actions.
+CREDENTIALS (binding): env CF_API_TOKEN / CLOUDFLARE_API_TOKEN + CF_ACCOUNT_ID / CLOUDFLARE_ACCOUNT_ID (source the local environment file; account <masked>). The token NOW has Workers Containers + Workers AI + D1 + Workers Scripts scope. You MAY run wrangler deploy/tail/d1 with it. The wrangler OAuth config is BLOCKED (policy) — do NOT read it / use OAuth; use the env token. `gh` is authenticated (AlexMold keyring) for GitHub Actions.
 
 Read first: tests/cli/test_platform.py (the LOCKED oracle — the exact evidence contracts below), docs/runbook.md §5-6 (post-deploy evidence), scripts/load.js, deploy/wrangler.jsonc, .github/workflows/deploy.yml, docs/decision-log.md D008/D009/D013.
 

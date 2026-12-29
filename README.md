@@ -6,7 +6,7 @@ grounded answer **with source links**, or an honest *"I don't know"* when the
 docs don't cover it. It never makes things up.
 
 - **Backend:** Python / FastAPI · **UI:** React + Material-UI · **AI:** Cloudflare Workers AI
-- **Live demo:** <https://taxdome-help-qa.alex-gribcov-engineer.workers.dev> (password by email)
+- **Live demo:** was <https://taxdome-help-qa.alex-gribcov-engineer.workers.dev> during the review (password by email); **decommissioned 2026-12-29** (D029) - Worker + D1 deleted, the URL 404s now
 - **Demo video:** [docs/demo.webm](docs/demo.webm) — full-quality 1280×720 Playwright recording of the live service.
 
 ![Demo: sign in → ask a real question (not from the eval set) → streamed grounded answer with source links](docs/demo.gif)
@@ -29,16 +29,15 @@ docs don't cover it. It never makes things up.
 
 ## Run locally
 
-> **No Cloudflare token? Just use the live demo.** The AI calls (the `bge-m3`
-> question embedding + the chat answer) run on **Cloudflare Workers AI**, so a
-> *local* run needs your **own** `CF_API_TOKEN` (a free Cloudflare account with
-> Workers AI enabled) + `CF_ACCOUNT_ID`. Without a token, the easiest way to try
-> it is the **live URL** in your browser:
-> <https://taxdome-help-qa.alex-gribcov-engineer.workers.dev> (demo password by
-> email). The deployed service runs the AI server-side, so you only need the
-> password. (`python -m eval.run --base-url <live-url>` also points the *chat* at
-> the deployed service, but its judge still calls Workers AI - so the full eval
-> needs a token too.)
+> **No Cloudflare token? There is no live demo to fall back on anymore.** It was
+> decommissioned 2026-12-29 after the review (D029); the former live URL
+> <https://taxdome-help-qa.alex-gribcov-engineer.workers.dev> now 404s. The AI
+> calls (the `bge-m3` question embedding + the chat answer) run on **Cloudflare
+> Workers AI**, so a *local* run needs your **own** `CF_API_TOKEN` (a free
+> Cloudflare account with Workers AI enabled) + `CF_ACCOUNT_ID`.
+> (`python -m eval.run --base-url <live-url>` also points the *chat* at a deployed
+> service, but its judge still calls Workers AI - so the full eval needs a token
+> too.)
 
 You need **Python 3.12, Node 24, Docker, git** (and [`uv`](https://docs.astral.sh/uv/) for the backend).
 
@@ -98,7 +97,7 @@ Set these in your environment (never commit them):
 | `JWT_SECRET` | random, ≥32 chars (signs login tokens) |
 | `DEMO_PASSWORD` | the login password you'll type in the UI |
 | `CF_API_TOKEN` | Cloudflare API token with **Workers AI** access (embeddings + chat) |
-| `CF_ACCOUNT_ID` | your Cloudflare account id (the live demo uses `24c0c5d2ecde8cde81184fb7c97bc42a`) |
+| `CF_ACCOUNT_ID` | your Cloudflare account id |
 | `D1_LOCAL_PATH` | absolute path to the local SQLite file from the step above (e.g. `$PWD/var/local.db`) |
 
 > **Local vs production storage.** With `D1_LOCAL_PATH` set, sessions, turns and

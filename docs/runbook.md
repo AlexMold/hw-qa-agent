@@ -10,7 +10,7 @@ section 4; after that, redeploy is one command (or a push to master).
 - Backend deps: `cd backend && uv sync --extra dev` (creates `backend/.venv`).
 - Web deps: `cd web && npm ci`.
 - Workers AI access for live embed/eval runs: env `CF_API_TOKEN` +
-  `CF_ACCOUNT_ID` (account `24c0c5d2ecde8cde81184fb7c97bc42a`).
+  `CF_ACCOUNT_ID`.
 - Local dev secrets (never committed): `JWT_SECRET` (≥32 chars),
   `DEMO_PASSWORD`.
 
@@ -63,7 +63,7 @@ runtime AI/D1 calls, and the nightly re-embed all use it).
 
 1. **GitHub repo secrets** (Settings → Secrets and variables → Actions):
    - `CF_API_TOKEN` — the deploy-scope token above (NOT a Workers-AI-only token)
-   - `CF_ACCOUNT_ID` — `24c0c5d2ecde8cde81184fb7c97bc42a`
+   - `CF_ACCOUNT_ID` — your Cloudflare account id
    - `JWT_SECRET` — random, ≥32 chars
    - `DEMO_PASSWORD` — the reviewer demo password
 2. **Create the D1 database and fill its id** (both placeholders in

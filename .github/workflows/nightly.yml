@@ -1,12 +1,12 @@
 name: nightly-index-refresh
-# Registered for workflow_dispatch (R2.S2 evidence) + nightly schedule.
+# Registered for workflow_dispatch (R2.S2 evidence). The nightly schedule was
+# removed 2026-12-29 (D029, post-review decommission); re-add the schedule block
+# under `on:` to re-arm the 03:00 UTC refresh.
 
 # R2: rebuild the corpus index nightly and redeploy (staleness <= 24 h, job <= 15 min).
 # Live crawl is best-effort; on a Cloudflare challenge it exits non-zero and CI falls
 # back to the committed snapshot with an alert (R1.S3).
 on:
-  schedule:
-    - cron: "0 3 * * *"
   workflow_dispatch:
 
 jobs:

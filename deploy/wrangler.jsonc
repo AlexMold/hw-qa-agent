@@ -52,13 +52,13 @@
     {
       "binding": "DB",
       "database_name": "taxdome-help-qa",
-      "database_id": "bda8ea63-ce1a-43ee-8f03-a5a6c22e5816"
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
     }
   ],
   "vars": {
     "ENVIRONMENT": "production",
-    "CF_ACCOUNT_ID": "24c0c5d2ecde8cde81184fb7c97bc42a",
-    "D1_DATABASE_ID": "bda8ea63-ce1a-43ee-8f03-a5a6c22e5816",
+    "CF_ACCOUNT_ID": "REPLACE_WITH_CF_ACCOUNT_ID",
+    "D1_DATABASE_ID": "REPLACE_WITH_D1_DATABASE_ID",
     "CHAT_MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "CHAT_FALLBACK_MODEL": "@cf/zai-org/glm-4.7-flash"
   },

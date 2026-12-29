@@ -1,15 +1,14 @@
 name: deploy
 
-# Continuous redeploy (task 13, R10.S1): every push to master rebuilds the UI,
-# applies D1 migrations and redeploys the Worker + container. Idempotent.
-# nightly.yml keeps the 03:00 UTC index refresh; this workflow is the redeploy
-# on code changes. Requires repo secrets: CF_API_TOKEN (deploy scope: Workers
+# Continuous redeploy (task 13, R10.S1): a manual dispatch rebuilds the UI,
+# applies D1 migrations and redeploys the Worker + container. Idempotent. The
+# push-to-master trigger was removed 2026-12-29 (D029, post-review
+# decommission); nightly.yml is dispatch-only since the same decision.
+# Requires repo secrets: CF_API_TOKEN (deploy scope: Workers
 # Scripts:Edit + Workers AI:Edit + D1:Edit + Workers Containers), CF_ACCOUNT_ID.
 # Optional: JWT_SECRET (>=32), DEMO_PASSWORD - when absent the Worker keeps its
 # manually-set secrets (runbook step 4). Setup order: docs/runbook.md.
 on:
-  push:
-    branches: [master]
   workflow_dispatch:
 
 jobs:
